@@ -1,0 +1,130 @@
+# V6 Sci-Fi Tunnel Material Library (English Signage + Hazard Stripes + Detailed Props)
+
+newmtl Mat_Concrete_RoughWall
+Kd 0.90 0.90 0.90
+Ks 0.12 0.12 0.12
+Ns 20.0
+map_Kd tex_rough_concrete_albedo.png
+map_Bump tex_rough_concrete_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Concrete_FloorSlabs
+Kd 0.85 0.85 0.85
+Ks 0.15 0.15 0.15
+Ns 25.0
+map_Kd tex_floor_concrete_albedo.png
+map_Bump tex_floor_concrete_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Rusted_Iron
+Kd 0.92 0.92 0.94
+Ks 0.50 0.50 0.50
+Ns 65.0
+map_Kd tex_rusted_iron_albedo.png
+map_Bump tex_rusted_iron_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Smooth_Metal
+Kd 0.95 0.97 1.00
+Ks 0.78 0.78 0.78
+Ns 120.0
+map_Kd tex_rusted_iron_albedo.png
+map_Bump tex_rusted_iron_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Rails_Steel
+Kd 1.00 1.00 1.00
+Ks 0.90 0.90 0.90
+Ns 160.0
+map_Kd tex_rusted_iron_albedo.png
+d 1.0
+illum 2
+
+newmtl Mat_Hazard_Stripes
+Kd 1.00 1.00 1.00
+Ks 0.30 0.30 0.30
+Ns 50.0
+map_Kd tex_hazard_stripes.png
+d 1.0
+illum 2
+
+newmtl Mat_Signage_NonEmissive
+Kd 1.00 1.00 1.00
+Ks 0.35 0.35 0.35
+Ns 70.0
+map_Kd tex_signage_atlas.png
+d 1.0
+illum 2
+
+newmtl Mat_Signage_Emissive
+Kd 1.00 1.00 1.00
+Ke 0.45 0.85 0.55
+map_Kd tex_signage_atlas.png
+d 1.0
+illum 2
+
+newmtl Mat_VentVoid_Black
+Kd 0.015 0.018 0.022
+Ks 0.02 0.02 0.02
+Ns 5.0
+d 1.0
+illum 1
+
+newmtl Mat_Lens_RedOff
+Kd 0.14 0.03 0.03
+Ks 0.60 0.60 0.60
+Ns 140.0
+d 1.0
+illum 2
+
+newmtl Mat_Lens_AmberOff
+Kd 0.14 0.09 0.02
+Ks 0.60 0.60 0.60
+Ns 140.0
+d 1.0
+illum 2
+
+newmtl Mat_LIM_Alloy
+Kd 0.34 0.36 0.38
+Ks 0.65 0.66 0.70
+Ns 110.0
+map_Kd tex_rusted_iron_albedo.png
+bump -bm 0.35 tex_rusted_iron_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Insulator_Ceramic
+Kd 0.28 0.14 0.08
+Ks 0.65 0.58 0.52
+Ns 140.0
+d 1.0
+illum 2
+
+newmtl Mat_Emissive_MainLight
+Kd 0.88 0.96 1.00
+Ke 0.80 0.94 1.00
+d 1.0
+illum 2
+
+newmtl Mat_Emissive_Amber
+Kd 1.00 0.65 0.18
+Ke 1.00 0.55 0.08
+d 1.0
+illum 2
+
+newmtl Mat_Emissive_ExitDot
+Kd 0.15 0.98 0.42
+Ke 0.12 0.95 0.38
+d 1.0
+illum 2
+
+newmtl Mat_Emissive_SignalProceed
+Kd 0.15 0.88 1.00
+Ke 0.12 0.85 1.00
+d 1.0
+illum 2
+
