@@ -114,6 +114,9 @@ def seams():
         yield f"transition_st12_to_{area}_50m", body
         yield body, f"transition_{area}_to_st12_50m"
         yield f"transition_{area}_to_st12_50m", side
+    for a, b in (("oa", "mt"), ("mt", "oa"), ("oah", "mth"), ("mth", "oah")):
+        yield AREAS[a], f"transition_{a}_to_{b}_50m"
+        yield f"transition_{a}_to_{b}_50m", AREAS[b]
 
 
 def main():

@@ -22,7 +22,7 @@ https://drive.google.com/drive/folders/1riDrFkoh47Q4UYZBMD317Ysr4n6atd-Q
 - `Assets/InfiniteTrain/` 以下のフォルダ構造（`Models/Modules/`、`Textures/` など）をそのまま保つ。
 - Unityの `.meta` ファイルは含めない。
 
-モデルを変更したら `python tools/check_models.py` を実行する。向き、材質、電車との接触、つなぎ目を検査する。`Mat_Insulator_Porcelain` の未定義5件はV7の既知の不備で、それ以外が出たら直す。
+モデルを変更したら `python tools/check_models.py` を実行する。向き、材質、電車との接触、つなぎ目を検査する。問題が出たら直す。
 
 ## Claudeのクラウド環境で作業するとき
 
