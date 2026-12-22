@@ -21,3 +21,16 @@ https://drive.google.com/drive/folders/1riDrFkoh47Q4UYZBMD317Ysr4n6atd-Q
 - ZIPなどに圧縮せず、ファイルのままアップロードする。
 - `Assets/InfiniteTrain/` 以下のフォルダ構造（`Models/Modules/`、`Textures/` など）をそのまま保つ。
 - Unityの `.meta` ファイルは含めない。
+
+モデルを変更したら `python tools/check_models.py` を実行する。向き、材質、電車との接触、つなぎ目を検査する。`Mat_Insulator_Porcelain` の未定義5件はV7の既知の不備で、それ以外が出たら直す。
+
+## Claudeのクラウド環境で作業するとき
+
+クラウドにはUnityとVRChat SDKがない。できることは、U#のコード、OBJ・MTL・テクスチャの作成と検査、Notionの設定資料の作業まで。
+
+- `main` に直接pushせず、ブランチで作業する。Unityでの確認は、手元のPCで取り込んでから行う。
+- コンパイル、見た目、動作は確認できない。確認していないことを、報告とPRに書く。
+- `.unity`、`.asset`、`.mat`、`.prefab` を手で編集しない。必要な変更は、Unityでの手順として書き残す。
+- 新しいファイルの `.meta` を手で作らない。手元のUnityが作ったものをコミットする。既存のファイルを移動・削除するときは、`.meta` も一緒に動かす。
+- 新しいU#スクリプトには、手元のUnityでU#のProgram Assetを作る必要がある。
+- NotionやGoogle Driveに接続できないときは、推測で進めず、残った作業を報告する。
