@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "Assets/InfiniteTrain"
-MODELS = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / "Models/Modules"
+MODELS = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / "Models/TrackModules"
 TEXTURES = ASSETS / "Textures"
 # Space the train sweeps through: |x| < 4 m, from above the rails to below the roof gear.
 TRAIN = ((0, -3.98, 3.98), (1, 0.35, 6.75))
@@ -114,6 +114,9 @@ def seams():
         yield f"transition_st12_to_{area}_50m", body
         yield body, f"transition_{area}_to_st12_50m"
         yield f"transition_{area}_to_st12_50m", side
+    for a, b in (("oa", "mt"), ("mt", "oa"), ("oah", "mth"), ("mth", "oah")):
+        yield AREAS[a], f"transition_{a}_to_{b}_50m"
+        yield f"transition_{a}_to_{b}_50m", AREAS[b]
 
 
 def main():

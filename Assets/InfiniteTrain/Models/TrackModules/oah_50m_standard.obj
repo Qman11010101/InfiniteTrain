@@ -1,5 +1,6 @@
-# oah_50m_standard (50m Seamless Module, Z in [-25.00, +25.00], 1 unit = 1m)
-mtllib scifi_tunnel_v7_shared.mtl
+# oah_50m_standard (Unity-Ready 50m Seamless Module, X-flipped for Unity OBJ import)
+# After Unity import: +Z forward, +X right (3rd rail X=+2.55), -X left (walkway X=-6.0..-4.65)
+mtllib scifi_tunnel_shared.mtl
 o oah_50m_standard
 v 1.83000 7.75000 25.00000
 v 1.83000 7.75000 -25.00000

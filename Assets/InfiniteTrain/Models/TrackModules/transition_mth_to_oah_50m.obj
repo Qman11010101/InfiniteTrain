@@ -1,6 +1,7 @@
-# transition_50m_mth_to_oah (50m Seamless Module, Z in [-25.00, +25.00], 1 unit = 1m)
-mtllib scifi_tunnel_v7_shared.mtl
-o transition_50m_mth_to_oah
+# transition_mth_to_oah_50m (Unity-Ready 50m Seamless Module, X-flipped for Unity OBJ import)
+# After Unity import: +Z forward, +X right (3rd rail X=+2.55), -X left (walkway X=-6.0..-4.65)
+mtllib scifi_tunnel_shared.mtl
+o transition_mth_to_oah_50m
 v 50.00000 -85.50000 -25.00000
 v 50.00000 -1.50000 -25.00000
 v 50.00000 -1.50000 5.00000
