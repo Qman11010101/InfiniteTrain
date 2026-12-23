@@ -1,6 +1,6 @@
 # transition_st12_to_oah_50m (V8.1 Unity-Ready 50m Seamless Module, X-flipped for Unity OBJ import)
 # After Unity import: +Z forward, +X right (3rd rail X=+2.55), -X left (walkway X=-6.0..-4.65)
-mtllib scifi_tunnel_v85_shared.mtl
+mtllib scifi_tunnel_shared.mtl
 o transition_st12_to_oah_50m
 v 6.00000 -0.25000 5.00000
 v 0.78000 -0.25000 5.00000

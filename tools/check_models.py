@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "Assets/InfiniteTrain"
-MODELS = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / "Models/Modules"
+MODELS = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / "Models/TrackModules"
 TEXTURES = ASSETS / "Textures"
 # Space the train sweeps through: |x| < 4 m, from above the rails to below the roof gear.
 TRAIN = ((0, -3.98, 3.98), (1, 0.35, 6.75))

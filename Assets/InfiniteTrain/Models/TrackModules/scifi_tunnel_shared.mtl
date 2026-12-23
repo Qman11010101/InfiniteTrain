@@ -1,4 +1,4 @@
-# V8.4 Sci-Fi Megastructure Tunnel Material Library (Unity-Ready)
+# InfiniteTrain Sci-Fi Megastructure Tunnel Material Library (Unity-Ready)
 
 newmtl Mat_Panel_Smooth
 Kd 0.88 0.90 0.92
@@ -65,14 +65,14 @@ newmtl Mat_Signage_NonEmissive
 Kd 1.00 1.00 1.00
 Ks 0.35 0.35 0.35
 Ns 70.0
-map_Kd tex_signage_atlas_v84.png
+map_Kd tex_signage_atlas.png
 d 1.0
 illum 2
 
 newmtl Mat_Signage_Emissive
 Kd 1.00 1.00 1.00
 Ke 0.35 0.55 0.45
-map_Kd tex_signage_atlas_v84.png
+map_Kd tex_signage_atlas.png
 d 1.0
 illum 2
 

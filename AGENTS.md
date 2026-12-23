@@ -19,7 +19,7 @@ https://app.notion.com/p/43e9044ad9ce818fa54dcaca33bca246
 https://drive.google.com/drive/folders/1riDrFkoh47Q4UYZBMD317Ysr4n6atd-Q
 
 - ZIPなどに圧縮せず、ファイルのままアップロードする。
-- `Assets/InfiniteTrain/` 以下のフォルダ構造（`Models/Modules/`、`Textures/` など）をそのまま保つ。
+- `Assets/InfiniteTrain/` 以下のフォルダ構造（`Models/TrackModules/`、`Textures/` など）をそのまま保つ。
 - Unityの `.meta` ファイルは含めない。
 
 モデルを変更したら `python tools/check_models.py` を実行する。向き、材質、電車との接触、つなぎ目を検査する。問題が出たら直す。

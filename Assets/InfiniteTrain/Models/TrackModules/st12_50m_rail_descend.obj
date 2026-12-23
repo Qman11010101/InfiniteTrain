@@ -1,6 +1,6 @@
 # st12_50m_rail_descend (V8.1 Unity-Ready 50m Seamless Module, X-flipped for Unity OBJ import)
 # After Unity import: +Z forward, +X right (3rd rail X=+2.55), -X left (walkway X=-6.0..-4.65)
-mtllib scifi_tunnel_v85_shared.mtl
+mtllib scifi_tunnel_shared.mtl
 o st12_50m_rail_descend
 v 6.00000 -0.25000 25.00000
 v 0.78000 -0.25000 25.00000
