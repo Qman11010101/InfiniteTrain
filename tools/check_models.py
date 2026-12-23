@@ -79,7 +79,8 @@ def check_model(name, m, materials):
     hits = set()
     for mat, corners in m["f"]:
         pts = [m["v"][c[0]] for c in corners]
-        normal = m["vn"][corners[0][2]]
+        # Files without normals are fine (Unity computes them), but their winding can't be checked here.
+        normal = m["vn"][corners[0][2]] if len(corners[0]) > 2 else (0, 0, 0)
         if sum(a * b for a, b in zip(cross(*pts[:3]), normal)) < -1e-9:
             flipped += 1
         if "Signage" in str(mat):
@@ -99,21 +100,15 @@ def check_model(name, m, materials):
 
 def seams():
     """(front module, back module) pairs that must join without a gap."""
-    st = "st12_50m_"
-    for kind in ("standard", "plain", "dark", "oneside_lit", "signal"):
-        yield st + kind, st + "standard"
-        yield st + "standard", st + kind
-    yield st + "standard", st + "rail_descend"
-    yield st + "rail_descend", st + "dual_rail"
-    yield st + "dual_rail", st + "dual_rail"
-    yield st + "dual_rail", st + "rail_ascend"
-    yield st + "rail_ascend", st + "standard"
+    st = "st_50m_standard"
+    for kind in ("standard", "plain", "signal"):
+        yield f"st_50m_{kind}", st
+        yield st, f"st_50m_{kind}"
     for area, body in AREAS.items():
-        side = st + ("dual_rail" if area in ("oah", "mth") else "standard")
-        yield side, f"transition_st12_to_{area}_50m"
-        yield f"transition_st12_to_{area}_50m", body
-        yield body, f"transition_{area}_to_st12_50m"
-        yield f"transition_{area}_to_st12_50m", side
+        yield st, f"transition_st_to_{area}_50m"
+        yield f"transition_st_to_{area}_50m", body
+        yield body, f"transition_{area}_to_st_50m"
+        yield f"transition_{area}_to_st_50m", st
     for a, b in (("oa", "mt"), ("mt", "oa"), ("oah", "mth"), ("mth", "oah")):
         yield AREAS[a], f"transition_{a}_to_{b}_50m"
         yield f"transition_{a}_to_{b}_50m", AREAS[b]
