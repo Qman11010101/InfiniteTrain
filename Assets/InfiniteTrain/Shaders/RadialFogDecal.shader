@@ -6,6 +6,8 @@ Shader "InfiniteTrain/Radial Fog Decal"
     {
         _MainTex ("Stain (white = clear)", 2D) = "white" {}
         _Strength ("Strength", Range(0,1)) = 1
+        // Lets light through while baking, so the wall behind a stain is not black.
+        [HideInInspector] _TransparencyLM ("Baked light transmission", 2D) = "white" {}
     }
     SubShader
     {

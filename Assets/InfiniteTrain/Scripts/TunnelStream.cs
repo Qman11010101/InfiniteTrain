@@ -27,7 +27,7 @@ public class TunnelStream : UdonSharpBehaviour
         travelled = Mathf.Repeat(travelled + speedKmh / 3.6f * Time.deltaTime, loopLength);
         moving.localPosition = Vector3.back * travelled;
 
-        // shortcut: about 17 realtime lamps lit at once, roughly 500 batches; bake the tunnel light if VR frame rate drops.
+        // shortcut: each realtime lamp redraws every mesh it touches; leave Lamps empty and bake the light (see TunnelLightmaps).
         for (int i = 0; i < lamps.Length; i++)
         {
             float fade = Mathf.InverseLerp(lampFadeEnd, lampFadeStart, Mathf.Abs(lampZ[i] - travelled));
