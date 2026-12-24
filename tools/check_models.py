@@ -98,6 +98,21 @@ def check_model(name, m, materials):
     return [f"{name}: {p}" for p in problems]
 
 
+def check_train(name, m, materials):
+    """The cars must stay inside the space that enters_train() keeps clear, apart from wheels and roof clamps."""
+    problems = []
+    undefined = {mat for mat, _ in m["f"]} - materials
+    if undefined:
+        problems.append(f"undefined materials {sorted(map(str, undefined))}")
+    if any(abs(x) > 4.001 or not -0.001 <= y <= 7.25 for x, y, _ in m["v"]):
+        problems.append("leaves the 8 m x 7.25 m envelope")
+    if any((y < 0.35 and abs(x) > 1.5) or (y > 6.81 and abs(x) > 2.56) for x, y, _ in m["v"]):
+        problems.append("parts other than wheels or roof clamps reach the track")
+    if any(sum(a * b for a, b in zip(cross(*[m["v"][c[0]] for c in f[:3]]), m["vn"][f[0][2]])) < 0 for _, f in m["f"]):
+        problems.append("faces wound against their normals")
+    return [f"{name}: {p}" for p in problems]
+
+
 def seams():
     """(front module, back module) pairs that must join without a gap."""
     st = "st_50m_standard"
@@ -133,7 +148,13 @@ def main():
             problems.append(f"seam {front} -> {back}: missing {missing}")
         elif gap := end_profile(models[front], 25) ^ end_profile(models[back], -25):
             problems.append(f"seam {front} -> {back}: {len(gap)} unmatched points, e.g. {sorted(gap)[:3]}")
-    print("\n".join(problems) or f"OK: {len(models)} models")
+    train = {p.stem: load(p) for p in sorted((ASSETS / "Models/Train").glob("*.obj"))}
+    if train:
+        names, found = check_mtl(ASSETS / "Models/Train/train_shared.mtl")
+        problems += found
+        for name, m in train.items():
+            problems += check_train(name, m, names)
+    print("\n".join(problems) or f"OK: {len(models)} modules, {len(train)} train models")
     sys.exit(bool(problems))
 
 

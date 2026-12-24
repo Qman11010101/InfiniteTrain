@@ -1,0 +1,46 @@
+# InfiniteTrain train materials
+
+newmtl Mat_Painted_Metal
+Kd 0.8 0.8 0.8
+map_Kd tex_painted_metal_albedo.png
+map_Bump tex_painted_metal_normal.png
+d 1.0
+
+newmtl Mat_Panel_Smooth
+Kd 0.8 0.8 0.8
+map_Kd tex_panel_smooth_albedo.png
+map_Bump tex_panel_smooth_normal.png
+d 1.0
+
+newmtl Mat_Rusted_Iron
+Kd 0.8 0.8 0.8
+map_Kd tex_rusted_iron_albedo.png
+map_Bump tex_rusted_iron_normal.png
+d 1.0
+
+newmtl Mat_Smooth_Metal
+Kd 0.8 0.8 0.8
+d 1.0
+
+newmtl Mat_Tread_Plate
+Kd 0.8 0.8 0.8
+map_Kd tex_tread_plate_albedo.png
+map_Bump tex_tread_plate_normal.png
+d 1.0
+
+newmtl Mat_VentVoid_Black
+Kd 0.8 0.8 0.8
+d 1.0
+
+newmtl Mat_Hazard_Stripes
+Kd 0.8 0.8 0.8
+map_Kd tex_hazard_stripes.png
+d 1.0
+
+newmtl Mat_Emissive_MainLight
+Kd 0.8 0.8 0.8
+d 1.0
+
+newmtl Mat_Train_Glass
+Kd 0.6 0.8 0.9
+d 0.15
