@@ -174,3 +174,28 @@ map_Kd tex_rough_concrete_albedo.png
 map_Bump tex_rough_concrete_normal.png
 d 1.0
 illum 2
+
+newmtl Mat_Equipment_Atlas
+Kd 1.00 1.00 1.00
+Ks 0.30 0.30 0.30
+Ns 40.0
+map_Kd tex_equipment_atlas_albedo.png
+map_Bump tex_equipment_atlas_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Painted_Metal
+Kd 1.00 1.00 1.00
+Ks 0.30 0.30 0.30
+Ns 40.0
+map_Kd tex_painted_metal_albedo.png
+map_Bump tex_painted_metal_normal.png
+d 1.0
+illum 2
+
+newmtl Mat_Light_Diffuser
+Kd 1.00 1.00 1.00
+Ke 0.78 0.90 0.96
+map_Kd tex_light_diffuser_emissive.png
+d 1.0
+illum 2

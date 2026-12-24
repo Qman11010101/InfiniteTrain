@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Equipment_Atlas
+    second: {fileID: 2100000, guid: dee6b2ba2805f76469df4490ff97c1c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Hazard_Stripes
     second: {fileID: 2100000, guid: ef9580759649b3e48aa902ac5befcbd1, type: 2}
   - first:
@@ -67,8 +72,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Light_Diffuser
+    second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Light_Off
     second: {fileID: 2100000, guid: 85e45028fea6e2047b2199249063738b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Painted_Metal
+    second: {fileID: 2100000, guid: b8470f3644ff6ce4fbf0c6905224e140, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
