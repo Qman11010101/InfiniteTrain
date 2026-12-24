@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Emissive_Beacon
+    second: {fileID: 2100000, guid: b58bd51a44153be479d341625ef0f288, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Emissive_ExitDot
     second: {fileID: 2100000, guid: 3ec545dfd98133e45aeaf00009480445, type: 2}
   - first:
@@ -101,8 +106,8 @@ ModelImporter:
     second: {fileID: 2100000, guid: 29cce93f31442cd498d3b338c9e48667, type: 2}
   materials:
     materialImportMode: 2
-    materialName: 0
-    materialSearch: 1
+    materialName: 1
+    materialSearch: 2
     materialLocation: 1
   animations:
     legacyGenerateAnimations: 4
