@@ -2,22 +2,27 @@
 
 newmtl Mat_Train_Body
 Kd 0.8 0.8 0.8
+map_Kd tex_train_paint_albedo.png
 d 1.0
 
 newmtl Mat_Train_Panel
 Kd 0.8 0.8 0.8
+map_Kd tex_train_panel_albedo.png
 d 1.0
 
 newmtl Mat_Train_Frame
 Kd 0.8 0.8 0.8
+map_Kd tex_train_paint_albedo.png
 d 1.0
 
 newmtl Mat_Train_Metal
 Kd 0.8 0.8 0.8
+map_Kd tex_train_metal_albedo.png
 d 1.0
 
 newmtl Mat_Train_Tread
 Kd 0.8 0.8 0.8
+map_Kd tex_train_tread_albedo.png
 d 1.0
 
 newmtl Mat_VentVoid_Black
@@ -30,6 +35,10 @@ map_Kd tex_hazard_stripes.png
 d 1.0
 
 newmtl Mat_Emissive_MainLight
+Kd 0.8 0.8 0.8
+d 1.0
+
+newmtl Mat_Emissive_Beacon
 Kd 0.8 0.8 0.8
 d 1.0
 
