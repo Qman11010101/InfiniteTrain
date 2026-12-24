@@ -1,4 +1,4 @@
-"""Generate the blockout train models. Usage: python tools/build_train.py
+"""Generate the train models. Car 3 is detailed; cars 1 and 2 are still blockouts. Usage: python tools/build_train.py
 
 Coordinates: x across, y up from the rail head, s metres back from the front of the car.
 Unity z = 15 - s, and Unity flips x when it imports an OBJ, so x is negated on output.
@@ -11,6 +11,9 @@ OUT = Path(__file__).resolve().parent.parent / "Assets/InfiniteTrain/Models/Trai
 PAINT, PANEL, FRAME = "Mat_Train_Body", "Mat_Train_Panel", "Mat_Train_Frame"
 METAL, TREAD, VOID = "Mat_Train_Metal", "Mat_Train_Tread", "Mat_VentVoid_Black"
 HAZARD, LAMP, GLASS = "Mat_Hazard_Stripes", "Mat_Emissive_MainLight", "Mat_Train_Glass"
+TAIL = "Mat_Emissive_Beacon"
+TEXTURE = {PAINT: "tex_train_paint_albedo", FRAME: "tex_train_paint_albedo", PANEL: "tex_train_panel_albedo",
+           METAL: "tex_train_metal_albedo", TREAD: "tex_train_tread_albedo", HAZARD: "tex_hazard_stripes"}
 # Texture repeats per metre.
 UV = {PAINT: .5, PANEL: .5, FRAME: .5, METAL: .5, TREAD: 1.0, HAZARD: .8}
 WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
@@ -30,6 +33,18 @@ def dot(a, b):
 
 def cross(a, b):
     return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def unit(a):
+    length = math.sqrt(dot(a, a))
+    return tuple(c / length for c in a)
+
+
+def bar_axes(p, q):
+    """Two unit vectors across the bar from p to q; the first lies in the vertical plane for bars along the car."""
+    d = sub(q, p)
+    u = cross(d, (1, 0, 0) if abs(d[0]) < .9 * math.sqrt(dot(d, d)) else (0, 1, 0))
+    return unit(u), unit(cross(d, u))
 
 
 class Model:
@@ -73,16 +88,40 @@ class Model:
         self.box(x0, x1, *rest, **kw)
         self.box(-x1, -x0, *rest, **kw)
 
-    def beam(self, p, q, size, mat, obj="Body"):
-        """Square bar between two points."""
-        d = sub(q, p)
-        u = cross(d, (1, 0, 0) if abs(d[0]) < .9 * math.sqrt(dot(d, d)) else (0, 1, 0))
-        v = cross(d, u)
-        u, v = (tuple(c * size / 2 / math.sqrt(dot(w, w)) for c in w) for w in (u, v))
-        ends = [[tuple(e[i] + a * u[i] + b * v[i] for i in range(3))
+    def beam(self, p, q, size, mat, obj="Body", width=None, shift=0):
+        """Rectangular bar between two points: size is its depth in the plane that holds the bar and the
+        vertical, width is across that plane, and shift moves the bar along its depth."""
+        u, v = bar_axes(p, q)
+        width = width or size
+        ends = [[tuple(e[i] + (shift + a * size / 2) * u[i] + b * width / 2 * v[i] for i in range(3))
                  for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for e in (p, q)]
         a, b = ends
         self.solid([(mat, a), (mat, b)] + [(mat, [a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]]) for i in range(4)], obj)
+
+    def h_beam(self, p, q, depth, width, mat, obj="Body", plate=.025):
+        """Rolled steel section: two flanges joined by a web."""
+        for side in (-1, 1):
+            self.beam(p, q, plate, mat, obj, width, side * (depth - plate) / 2)
+        self.beam(p, q, depth - 2 * plate, mat, obj, plate)
+
+    def tube(self, p, q, r, mat, obj="Detail", sides=8):
+        """Round bar between two points."""
+        u, v = bar_axes(p, q)
+        a, b = [[tuple(e[i] + r * (math.cos(k * 2 * math.pi / sides) * u[i] + math.sin(k * 2 * math.pi / sides) * v[i])
+                       for i in range(3)) for k in range(sides)] for e in (p, q)]
+        self.solid([(mat, a), (mat, b)] + [(mat, [a[k - 1], a[k], b[k], b[k - 1]]) for k in range(sides)], obj)
+
+    def gusset(self, c, along, up, outline, x_off, thick, mat, bolts=(), obj="Detail"):
+        """Flat plate with (along, up) outline points around c, on the side of the bar that faces the middle of the car, with bolts."""
+        n = unit(cross(along, up))
+        n = n if n[0] * c[0] < 0 else tuple(-k for k in n)
+        at = lambda a, b, d: tuple(c[i] + a * along[i] + b * up[i] + d * n[i] for i in range(3))
+        inner = [at(a, b, x_off) for a, b in outline]
+        outer = [at(a, b, x_off + thick) for a, b in outline]
+        self.solid([(mat, inner), (mat, outer)]
+                   + [(mat, [inner[i - 1], inner[i], outer[i], outer[i - 1]]) for i in range(len(outline))], obj)
+        for a, b in bolts:
+            self.tube(at(a, b, x_off + thick - .002), at(a, b, x_off + thick + .018), .02, METAL, obj, 6)
 
     def disc(self, x, y, r, s0, s1, mat):
         self.prism([(x + r * math.cos(i * math.pi / 6), y + r * math.sin(i * math.pi / 6)) for i in range(12)],
@@ -269,27 +308,158 @@ def car3():
         m.box(-1.5, 1.5, 1.43, 1.5, 17.1 + i * .125, 17.15 + i * .125, METAL)
     for x in (-.75, 0, .75):
         m.box(x - .02, x + .02, 1.38, 1.46, 17, 22, METAL)
-    # Railings and the diagonal steel that hangs the deck from the coach roof
-    # Posts stop under the top rail and the thinner lower rail runs inside them, so no two faces share a plane.
+    # Railings. Posts stop under the top rail and the thinner rails run inside them, so no two faces share a plane.
     m.boxes(3.9, 3.96, 2.57, 2.63, DECK, 29.98, METAL)
     m.box(-3.9, 3.9, 2.57, 2.63, 29.92, 29.98, METAL)
-    m.boxes(3.91, 3.95, 2.03, 2.07, DECK, 29.95, METAL)
-    m.box(-3.905, 3.905, 2.035, 2.065, 29.935, 29.965, METAL)
+    for y in (1.79, 2.05, 2.31):
+        m.boxes(3.92, 3.94, y - .01, y + .01, DECK, 29.94, METAL)
+        m.box(-3.915, 3.915, y - .009, y + .009, 29.941, 29.959, METAL)
     for i in range(1, 11):
         m.boxes(3.9, 3.96, 1.5, 2.57, 14.95 + i * 1.497, 15.01 + i * 1.497, METAL)
     for x in (-2, 0, 2):
         m.box(x - .03, x + .03, 1.5, 2.57, 29.92, 29.98, METAL)
-    chord = lambda s: (2.7 + 1.0 * (s - DECK) / 14.7, 6.6 - 5.1 * (s - DECK) / 14.7, s)
-    mirror = lambda p: (-p[0], p[1], p[2])
-    foot = lambda s: (3.7, 1.5, s)
-    for side in (lambda p: p, mirror):
-        m.beam(side(chord(DECK)), side(chord(29.7)), .3, FRAME)
-        for s in (18.7, 22.4):
-            m.beam(side(foot(s)), side(chord(s)), .2, FRAME)
-        m.beam(side(chord(DECK)), side(foot(18.7)), .14, FRAME)
-        m.beam(side(chord(18.7)), side(foot(22.4)), .14, FRAME)
+    coach_fittings(m)
+    deck_steel(m)
+    deck_fittings(m)
+    underfloor(m)
     running_gear(m, [(4, 6.5), (23.5, 26)], [(2, 4), (12, 14)])
     m.write("train_car3")
+
+
+def coach_fittings(m):
+    """Window frames, light lines, rails and doors. Nothing here narrows the walkable space, so the box colliders
+    in the scene still fit. Furniture is left out on purpose."""
+    d = dict(obj="Detail")
+    for a, b in COACH_WINDOWS:
+        middle = [(a + b) / 2] if b - a > 3 else []
+        # Dark gaskets around the side glass, the shoulder glass and the skylight. Their ends sink into the walls
+        # by different amounts, so they share no plane with the glass or with each other.
+        m.boxes(3.83, 3.95, 1.938, 1.99, a - .012, b + .012, FRAME, **d)
+        m.boxes(3.83, 3.95, 4.46, 4.512, a - .012, b + .012, FRAME, **d)
+        m.boxes(3.76, 3.9, 4.69, 4.74, a - .012, b + .012, FRAME, **d)
+        m.boxes(1.75, 1.812, 6.34, 6.49, a - .012, b + .012, FRAME, **d)
+        for s0, s1 in ((a - .024, a + .04), (b - .04, b + .024)):
+            m.boxes(3.842, 3.938, 1.98, 4.47, s0, s1, FRAME, **d)
+            m.box(-1.76, 1.76, 6.352, 6.478, s0, s1, FRAME, **d)
+        # A slim arch at the middle of the long windows, and gaskets of the same shape at both ends
+        for s0, s1 in [(a - .024, a + .04), (b - .04, b + .024)] + [(s - .035, s + .035) for s in middle]:
+            m.pair([(3.73, 4.712), (3.92, 4.712), (3.088, 6.34), (3.088, 5.95)], s0, s1, FRAME, **d)
+        for s in middle:
+            m.boxes(3.79, 3.96, 1.926, 4.524, s - .035, s + .035, FRAME, **d)
+            m.box(-1.824, 1.824, 6.2, 6.6, s - .035, s + .035, FRAME, **d)
+        m.boxes(3.64, 3.8, 1.915, 1.97, a - .06, b + .06, METAL, **d)  # sill
+    m.boxes(3.72, IN, 1.5, 1.62, .25, 14.75, METAL, **d)  # skirting
+    # Leaning rail in front of the windows
+    for x in (-3.66, 3.66):
+        m.tube((x, 2.55, 2.2), (x, 2.55, 14.6), .022, METAL)
+        for s in (2.3, 4.6, 7.2, 9.8, 12.4, 14.5):
+            m.tube((x, 2.55, s), (math.copysign(3.8, x), 2.55, s), .014, METAL, sides=6)
+    # Two light lines along the ceiling and one on each pillar; kept thin because the car should stay dim
+    m.boxes(2.26, 2.44, 6.05, 6.1, .6, 14.4, FRAME, **d)
+    m.boxes(2.31, 2.39, 6.035, 6.06, .65, 14.35, LAMP, obj="Lamps")
+    for s in (1.3, 7.2, 12.4):
+        m.boxes(3.71, IN, 2.85, 4.35, s - .06, s + .06, FRAME, **d)
+        m.boxes(3.698, 3.72, 2.9, 4.3, s - .02, s + .02, LAMP, obj="Lamps")
+    # Non-slip aisle from door to door
+    m.box(-.76, .76, 1.49, 1.512, .42, 14.55, TREAD, **d)
+    m.boxes(.76, .8, 1.49, 1.516, .42, 14.55, METAL, **d)
+    # Sliding doors, parked open beside each doorway
+    for name, s0, inner, width in (("Front", .29, .84, .82), ("Rear", 14.64, 1.04, 1.02)):
+        s1, mid = s0 + .04, s0 + .02
+        m.box(-inner - width - .05, inner + width + .05, 3.92, 4.06, s0 - .04, s1 + .04, METAL, **d)
+        m.box(-inner - width - .05, inner + width + .05, 1.49, 1.511, s0 - .01, s1 + .01, METAL, **d)
+        for side, tag in ((1, "R"), (-1, "L")):
+            leaf = dict(obj=f"Door_{name}_{tag}")
+            across = lambda a, b: sorted((side * (inner + a), side * (inner + b)))
+            m.box(*across(0, .07), 1.52, 3.92, s0, s1, METAL, **leaf)
+            m.box(*across(width - .07, width), 1.52, 3.92, s0, s1, METAL, **leaf)
+            m.box(*across(.07, width - .07), 3.84, 3.92, s0, s1, METAL, **leaf)
+            m.box(*across(.07, width - .07), 1.52, 2.2, s0 + .002, s1 - .002, PANEL, **leaf)
+            m.box(*across(.07, width - .07), 2.2, 3.84, mid - .005, mid + .005, GLASS, **leaf)
+            for face, out in ((s0, -1), (s1, 1)):
+                m.box(*across(.02, .05), 2.35, 2.75, *sorted((face, face + out * .012)), FRAME, **leaf)
+    # Bars of the glazed end wall
+    m.boxes(2.32, 2.38, 1.938, 6.212, 14.81, 14.94, METAL, **d)
+    m.boxes(1.012, 1.112, 3.988, 6.212, 14.81, 14.94, METAL, **d)
+    m.boxes(1.088, 3.612, 3.97, 4.03, 14.825, 14.925, METAL, **d)
+    m.boxes(1.1, 3.6, 1.93, 1.97, 14.71, 14.8, METAL, **d)
+
+
+def deck_steel(m):
+    """The diagonal steel that hangs the deck from the coach roof: H sections, bolted plates and feet."""
+    chord = lambda s: (2.7 + 1.0 * (s - DECK) / 14.7, 6.6 - 5.1 * (s - DECK) / 14.7, s)
+    foot = lambda s: (3.7, 1.5, s)
+    posts = (18.7, 22.4)
+    for sign in (1, -1):
+        side = lambda p: (sign * p[0], p[1], p[2])
+        top, end = side(chord(DECK)), side(chord(29.7))
+        along = unit(sub(end, top))
+        up, _ = bar_axes(top, end)
+        up = up if up[1] > 0 else tuple(-c for c in up)
+        m.h_beam(top, end, .32, .24, FRAME)
+        for s in posts:
+            m.h_beam(side(foot(s)), side(chord(s)), .2, .16, FRAME, plate=.02)
+            bolts = [(a, b) for a in (-.3, -.1, .1, .3) for b in (-.1, .1)] + [(-.07, -.32), (.07, -.32)]
+            m.gusset(side(chord(s)), along, up, [(-.4, .15), (.4, .15), (.4, -.17), (.16, -.42), (-.16, -.42), (-.4, -.17)],
+                     .122, .016, FRAME, bolts)
+            x = side(foot(s))[0]
+            m.box(x - .14, x + .14, 1.49, 1.525, s - .2, s + .2, FRAME, obj="Detail")
+            for dx in (-.1, .1):
+                for ds in (-.15, .15):
+                    m.tube((x + dx, 1.52, s + ds), (x + dx, 1.55, s + ds), .018, METAL, sides=6)
+        m.tube(top, side(foot(posts[0])), .06, FRAME, "Body")
+        m.tube(side(chord(posts[0])), side(foot(posts[1])), .06, FRAME, "Body")
+        # Plate on the coach end wall, and the shoe where the steel meets the end of the deck
+        m.box(*sorted((sign * 2.42, sign * 2.96)), 6.24, 6.78, DECK - .01, DECK + .04, FRAME, obj="Detail")
+        for x in (2.48, 2.9):
+            for y in (6.31, 6.51, 6.71):
+                m.tube((sign * x, y, DECK + .03), (sign * x, y, DECK + .065), .022, METAL, sides=6)
+        m.gusset(side(chord(29.2)), along, up, [(-.45, .15), (.45, .15), (.45, -.02), (.0, -.17), (-.45, -.17)],
+                 .122, .016, FRAME, [(a, b) for a in (-.35, -.15, .05) for b in (-.09, .09)])
+
+
+def deck_fittings(m):
+    d = dict(obj="Detail")
+    # Foot and bolts of every railing post, and a kick plate along the edge
+    for i in range(1, 10):
+        s = 14.98 + i * 1.497
+        m.boxes(3.86, 3.99, 1.49, 1.515, s - .08, s + .08, METAL, **d)
+        for x in (-3.88, 3.88):
+            for ds in (-.055, .055):
+                m.tube((x, 1.51, s + ds), (x, 1.53, s + ds), .011, METAL, sides=6)
+    m.boxes(3.925, 3.94, 1.478, 1.63, DECK - .02, 29.94, FRAME, **d)
+    m.box(-3.92, 3.92, 1.478, 1.63, 29.945, 29.96, FRAME, **d)
+    # Marked edge around the grating, joints between the tread plates, threshold
+    m.boxes(1.512, 1.6, 1.49, 1.51, 16.9, 22.1, HAZARD, **d)
+    m.box(-1.512, 1.512, 1.49, 1.51, 16.9, 16.988, HAZARD, **d)
+    m.box(-1.512, 1.512, 1.49, 1.51, 22.012, 22.1, HAZARD, **d)
+    for s in (24.8, 27.55):
+        m.box(-3.4, 3.4, 1.49, 1.509, s - .03, s + .03, METAL, **d)
+    m.box(-.988, .988, 1.49, 1.513, 14.73, 15.12, METAL, **d)
+    # Foot lights on the kick plate, a light over the door, tail lamps
+    for i in (1, 3, 5, 7, 9):
+        s = 14.98 + (i + .5) * 1.497
+        m.boxes(3.87, 3.93, 1.53, 1.61, s - .14, s + .14, FRAME, **d)
+        m.boxes(3.862, 3.88, 1.55, 1.59, s - .12, s + .12, LAMP, obj="Lamps")
+    m.box(-1.3, 1.3, 6.3, 6.42, 14.99, 15.09, FRAME, **d)
+    m.box(-1.25, 1.25, 6.285, 6.31, 15.02, 15.07, LAMP, obj="Lamps")
+    for x in (-3.2, 3.2):
+        m.box(x - .3, x + .3, 1.08, 1.32, 29.99, 30.02, FRAME, **d)
+        for dx, mat in ((-.15, TAIL), (.15, TAIL)):
+            m.box(x + dx - .11, x + dx + .11, 1.13, 1.27, 30.01, 30.03, mat, obj="Lamps")
+
+
+def underfloor(m):
+    """Equipment boxes and air tanks between the bogies; clear of the view down through the grating."""
+    d = dict(obj="Detail")
+    for s0, s1 in ((8.0, 10.2), (10.5, 13.6), (17.6, 21.4)):
+        m.boxes(2.1, 3.5, .5, 1.12, s0, s1, FRAME, **d)
+        for i in range(4):
+            m.boxes(3.49, 3.53, .6 + i * .11, .65 + i * .11, s0 + .15, s1 - .15, METAL, **d)
+    for x in (-1.2, 1.2):
+        m.tube((x, .85, 8.2), (x, .85, 10.4), .22, METAL, sides=12)
+    for s in (8.1, 10.0, 10.6, 13.4):
+        m.boxes(2.3, 2.4, 1.1, 1.2, s, s + .08, FRAME, **d)
 
 
 def gangway():
@@ -305,10 +475,10 @@ def gangway():
 
 def mtl():
     lines = ["# InfiniteTrain train materials"]
-    for name in (PAINT, PANEL, FRAME, METAL, TREAD, VOID, HAZARD, LAMP, GLASS):
+    for name in (PAINT, PANEL, FRAME, METAL, TREAD, VOID, HAZARD, LAMP, TAIL, GLASS):
         lines += ["", f"newmtl {name}", "Kd 0.6 0.8 0.9" if name == GLASS else "Kd 0.8 0.8 0.8"]
-        if name == HAZARD:
-            lines.append("map_Kd tex_hazard_stripes.png")
+        if name in TEXTURE:
+            lines.append(f"map_Kd {TEXTURE[name]}.png")
         lines.append("d 0.15" if name == GLASS else "d 1.0")
     (OUT / "train_shared.mtl").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
