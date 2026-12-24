@@ -62,6 +62,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Leak_Decal
+    second: {fileID: 2100000, guid: e7d1350b1de44fc48a42ca991216c57b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Lens_AmberOff
     second: {fileID: 2100000, guid: 209e34eb0125aba498284ab24448030a, type: 2}
   - first:

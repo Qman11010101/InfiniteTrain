@@ -199,3 +199,18 @@ Ke 0.78 0.90 0.96
 map_Kd tex_light_diffuser_emissive.png
 d 1.0
 illum 2
+
+newmtl Mat_Leak_Decal
+Kd 1.00 1.00 1.00
+map_Kd tex_decal_leak.png
+d 1.0
+illum 1
+
+newmtl Mat_Tread_Plate
+Kd 1.00 1.00 1.00
+Ks 0.40 0.40 0.40
+Ns 50.0
+map_Kd tex_tread_plate_albedo.png
+map_Bump tex_tread_plate_normal.png
+d 1.0
+illum 2
