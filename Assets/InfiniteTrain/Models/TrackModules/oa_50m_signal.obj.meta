@@ -3,7 +3,62 @@ guid: b1a3d4d2ae6893348a38d81b6cdd7ef1
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Concrete_FloorSlabs
+    second: {fileID: 2100000, guid: 99ffa46a74699d642a9dfb4c5bddaf21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Concrete_RoughWall
+    second: {fileID: 2100000, guid: 53e32669e55aa6049a09a562075894a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Emissive_Amber
+    second: {fileID: 2100000, guid: 93bef8832d4c2c84f942558a7d2e6a39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Emissive_MainLight
+    second: {fileID: 2100000, guid: 34749b1125d742d45855733bd0ce9754, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Hazard_Stripes
+    second: {fileID: 2100000, guid: ef9580759649b3e48aa902ac5befcbd1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Insulator_Ceramic
+    second: {fileID: 2100000, guid: 98bbc6e694574b24081f196d02064110, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Panel_Smooth
+    second: {fileID: 2100000, guid: 62bd35262c0dedf4f9dbb04c3baf054c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Rails_Steel
+    second: {fileID: 2100000, guid: b1ce6c8f769b7d24b966e8d4ad342c5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Rusted_Iron
+    second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Smooth_Metal
+    second: {fileID: 2100000, guid: 2b10ea0985bc95349b9c555fbd163caf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_VentVoid_Black
+    second: {fileID: 2100000, guid: 29cce93f31442cd498d3b338c9e48667, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
