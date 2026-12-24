@@ -17,28 +17,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Mat_Painted_Metal
-    second: {fileID: 2100000, guid: b8470f3644ff6ce4fbf0c6905224e140, type: 2}
+      name: Mat_Train_Body
+    second: {fileID: 2100000, guid: 188fab7f967276d44806609b92a57f23, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Mat_Panel_Smooth
-    second: {fileID: 2100000, guid: 62bd35262c0dedf4f9dbb04c3baf054c, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Rusted_Iron
-    second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Smooth_Metal
-    second: {fileID: 2100000, guid: 2b10ea0985bc95349b9c555fbd163caf, type: 2}
+      name: Mat_Train_Frame
+    second: {fileID: 2100000, guid: bc6bd5c8c271cd24d813e112f549061d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Mat_Train_Glass
     second: {fileID: 2100000, guid: dcbc7e62a0fa7b643a9c7e9c6afd7e8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Train_Metal
+    second: {fileID: 2100000, guid: 97b7f1ebe448c1f49ad5c699fa7da0b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Train_Panel
+    second: {fileID: 2100000, guid: 94f11c1931f2db4429dbd3caa1a0a610, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

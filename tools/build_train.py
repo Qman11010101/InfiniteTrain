@@ -7,12 +7,12 @@ import math
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "Assets/InfiniteTrain/Models/Train"
-PAINT, PANEL, RUST = "Mat_Painted_Metal", "Mat_Panel_Smooth", "Mat_Rusted_Iron"
-METAL, TREAD, VOID = "Mat_Smooth_Metal", "Mat_Tread_Plate", "Mat_VentVoid_Black"
+# The train is factory new, so it shares no worn material with the tunnel.
+PAINT, PANEL, FRAME = "Mat_Train_Body", "Mat_Train_Panel", "Mat_Train_Frame"
+METAL, TREAD, VOID = "Mat_Train_Metal", "Mat_Train_Tread", "Mat_VentVoid_Black"
 HAZARD, LAMP, GLASS = "Mat_Hazard_Stripes", "Mat_Emissive_MainLight", "Mat_Train_Glass"
-# Texture repeats per metre, matching the tunnel modules.
-UV = {PAINT: .5, PANEL: .5, RUST: .286, METAL: .385, TREAD: 1.0, HAZARD: .8}
-TEXTURES = {PAINT: "painted_metal", PANEL: "panel_smooth", RUST: "rusted_iron", TREAD: "tread_plate"}
+# Texture repeats per metre.
+UV = {PAINT: .5, PANEL: .5, FRAME: .5, METAL: .5, TREAD: 1.0, HAZARD: .8}
 WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
 COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
@@ -144,8 +144,8 @@ def running_gear(m, bogies, clamps):
             for x in (-1.4, 1.4):
                 m.wheel(x, s)
             m.box(-1.33, 1.33, .39, .51, s - .06, s + .06, METAL)
-        m.boxes(1.55, 1.8, .4, .75, s0 - .7, s1 + .7, RUST)
-        m.box(-1.8, 1.8, .75, 1.0, (s0 + s1) / 2 - .4, (s0 + s1) / 2 + .4, RUST)
+        m.boxes(1.55, 1.8, .4, .75, s0 - .7, s1 + .7, FRAME)
+        m.box(-1.8, 1.8, .75, 1.0, (s0 + s1) / 2 - .4, (s0 + s1) / 2 + .4, FRAME)
     for s0, s1 in clamps:
         m.boxes(2.15, 2.55, 6.8, 7.24, s0, s1, HAZARD)
 
@@ -257,11 +257,11 @@ def car3():
     m.pair([(1.1, 1.95), (3.6, 1.95), (3.6, 4.5), (2.8, 6.2), (1.1, 6.2)], 14.86, 14.89, GLASS, obj="Glass")
     m.box(-1.1, 1.1, 4.0, 6.2, 14.86, 14.89, GLASS, obj="Glass")
     # Open deck: frame, tread plate and a 5 x 3 m grating
-    m.boxes(3.6, W, .9, 1.5, DECK, 30, RUST)
-    m.box(-3.6, 3.6, .9, 1.5, 29.7, 30, RUST)
+    m.boxes(3.6, W, .9, 1.5, DECK, 30, FRAME)
+    m.box(-3.6, 3.6, .9, 1.5, 29.7, 30, FRAME)
     for s in (15.1, 16.85, 22, 24.75, 27.5):
-        m.box(-3.6, 3.6, 1.1, 1.44, s, s + .15, RUST)
-    m.boxes(1.5, 1.65, 1.15, 1.42, DECK, 29.7, RUST)
+        m.box(-3.6, 3.6, 1.1, 1.44, s, s + .15, FRAME)
+    m.boxes(1.5, 1.65, 1.15, 1.42, DECK, 29.7, FRAME)
     m.box(-3.6, 3.6, 1.44, 1.5, DECK, 17, TREAD)
     m.box(-3.6, 3.6, 1.44, 1.5, 22, 29.7, TREAD)
     m.boxes(1.5, 3.6, 1.44, 1.5, 17, 22, TREAD)
@@ -283,11 +283,11 @@ def car3():
     mirror = lambda p: (-p[0], p[1], p[2])
     foot = lambda s: (3.7, 1.5, s)
     for side in (lambda p: p, mirror):
-        m.beam(side(chord(DECK)), side(chord(29.7)), .3, RUST)
+        m.beam(side(chord(DECK)), side(chord(29.7)), .3, FRAME)
         for s in (18.7, 22.4):
-            m.beam(side(foot(s)), side(chord(s)), .2, RUST)
-        m.beam(side(chord(DECK)), side(foot(18.7)), .14, RUST)
-        m.beam(side(chord(18.7)), side(foot(22.4)), .14, RUST)
+            m.beam(side(foot(s)), side(chord(s)), .2, FRAME)
+        m.beam(side(chord(DECK)), side(foot(18.7)), .14, FRAME)
+        m.beam(side(chord(18.7)), side(foot(22.4)), .14, FRAME)
     running_gear(m, [(4, 6.5), (23.5, 26)], [(2, 4), (12, 14)])
     m.write("train_car3")
 
@@ -305,11 +305,9 @@ def gangway():
 
 def mtl():
     lines = ["# InfiniteTrain train materials"]
-    for name in (PAINT, PANEL, RUST, METAL, TREAD, VOID, HAZARD, LAMP, GLASS):
+    for name in (PAINT, PANEL, FRAME, METAL, TREAD, VOID, HAZARD, LAMP, GLASS):
         lines += ["", f"newmtl {name}", "Kd 0.6 0.8 0.9" if name == GLASS else "Kd 0.8 0.8 0.8"]
-        if name in TEXTURES:
-            lines += [f"map_Kd tex_{TEXTURES[name]}_albedo.png", f"map_Bump tex_{TEXTURES[name]}_normal.png"]
-        elif name == HAZARD:
+        if name == HAZARD:
             lines.append("map_Kd tex_hazard_stripes.png")
         lines.append("d 0.15" if name == GLASS else "d 1.0")
     (OUT / "train_shared.mtl").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

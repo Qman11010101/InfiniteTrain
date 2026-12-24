@@ -7,13 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Mat_Painted_Metal
-    second: {fileID: 2100000, guid: b8470f3644ff6ce4fbf0c6905224e140, type: 2}
+      name: Mat_Train_Body
+    second: {fileID: 2100000, guid: 188fab7f967276d44806609b92a57f23, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Mat_Tread_Plate
-    second: {fileID: 2100000, guid: 70d7eeb6504cfe242a673c20d9dcd956, type: 2}
+      name: Mat_Train_Tread
+    second: {fileID: 2100000, guid: 725af28c7e7eae347bc1de94bb6e0a4a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
