@@ -196,13 +196,13 @@ def car1():
     m.boxes(3.78, 3.9, 2.6, 3.5, 2.7, 2.9, METAL)
     side_glass(m, [(2.1, 2.7)], 2.6, 3.5)
     side_glass(m, [cab[:2]], *cab[2:])
-    m.boxes(3.5, 3.55, .6, 1.5, 1.9, 2.9, VOID)
+    m.boxes(3.5, 3.55, .6, 1.2, 1.9, 2.9, VOID)
     for s in (2.0, 2.8):
         for x in (-3.94, 3.94):
             m.beam((x, .45, s), (x, 1.5, s), .06, HAZARD)
             m.beam((x, 1.6, s + (.13 if s > 2.4 else -.13) * .5), (x, 3.1, s + (.13 if s > 2.4 else -.13) * .5), .05, HAZARD)
     for y in (.5, .8, 1.1, 1.4):
-        m.boxes(3.9, 3.97, y - .03, y + .03, 2.0, 2.8, METAL)
+        m.boxes(3.92, 3.96, y - .02, y + .02, 2.0, 2.8, METAL)
     for a, b, y0, y1 in vents:
         m.pair([(3.75, y0), (3.8, y0), (3.8, y1), (3.75, y1)], a, b, VOID, {3: PANEL})
         for i in range(6):
@@ -261,25 +261,27 @@ def car3():
     m.box(-3.6, 3.6, .9, 1.5, 29.7, 30, RUST)
     for s in (15.1, 16.85, 22, 24.75, 27.5):
         m.box(-3.6, 3.6, 1.1, 1.44, s, s + .15, RUST)
-    m.boxes(1.5, 1.65, 1.1, 1.44, DECK, 29.7, RUST)
+    m.boxes(1.5, 1.65, 1.15, 1.42, DECK, 29.7, RUST)
     m.box(-3.6, 3.6, 1.44, 1.5, DECK, 17, TREAD)
     m.box(-3.6, 3.6, 1.44, 1.5, 22, 29.7, TREAD)
     m.boxes(1.5, 3.6, 1.44, 1.5, 17, 22, TREAD)
     for i in range(39):
-        m.box(-1.5, 1.5, 1.43, 1.5, 17.11 + i * .125, 17.14 + i * .125, METAL)
+        m.box(-1.5, 1.5, 1.43, 1.5, 17.1 + i * .125, 17.15 + i * .125, METAL)
     for x in (-.75, 0, .75):
         m.box(x - .02, x + .02, 1.38, 1.46, 17, 22, METAL)
     # Railings and the diagonal steel that hangs the deck from the coach roof
-    for y in (2.05, 2.6):
-        m.boxes(3.82, 3.88, y - .03, y + .03, DECK, 29.98, METAL)
-        m.box(-3.88, 3.88, y - .03, y + .03, 29.92, 29.98, METAL)
+    # Posts stop under the top rail and the thinner lower rail runs inside them, so no two faces share a plane.
+    m.boxes(3.9, 3.96, 2.57, 2.63, DECK, 29.98, METAL)
+    m.box(-3.9, 3.9, 2.57, 2.63, 29.92, 29.98, METAL)
+    m.boxes(3.91, 3.95, 2.03, 2.07, DECK, 29.95, METAL)
+    m.box(-3.905, 3.905, 2.035, 2.065, 29.935, 29.965, METAL)
     for i in range(1, 11):
-        m.boxes(3.82, 3.88, 1.5, 2.6, 14.95 + i * 1.497, 15.01 + i * 1.497, METAL)
+        m.boxes(3.9, 3.96, 1.5, 2.57, 14.95 + i * 1.497, 15.01 + i * 1.497, METAL)
     for x in (-2, 0, 2):
-        m.box(x - .03, x + .03, 1.5, 2.6, 29.92, 29.98, METAL)
-    chord = lambda s: (2.7 + 1.05 * (s - DECK) / 14.7, 6.6 - 5.1 * (s - DECK) / 14.7, s)
+        m.box(x - .03, x + .03, 1.5, 2.57, 29.92, 29.98, METAL)
+    chord = lambda s: (2.7 + 1.0 * (s - DECK) / 14.7, 6.6 - 5.1 * (s - DECK) / 14.7, s)
     mirror = lambda p: (-p[0], p[1], p[2])
-    foot = lambda s: (3.75, 1.5, s)
+    foot = lambda s: (3.7, 1.5, s)
     for side in (lambda p: p, mirror):
         m.beam(side(chord(DECK)), side(chord(29.7)), .3, RUST)
         for s in (18.7, 22.4):

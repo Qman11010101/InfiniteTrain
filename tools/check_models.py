@@ -98,6 +98,58 @@ def check_model(name, m, materials):
     return [f"{name}: {p}" for p in problems]
 
 
+def clip(points, a, b):
+    """Part of a 2D convex polygon on the left of the line a -> b."""
+    kept = []
+    side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    for p, q in zip(points, points[1:] + points[:1]):
+        dp, dq = side(p), side(q)
+        if dp >= 0:
+            kept.append(p)
+        if (dp >= 0) != (dq >= 0):
+            kept.append(tuple(i + (j - i) * dp / (dp - dq) for i, j in zip(p, q)))
+    return kept
+
+
+def area(points):
+    return sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1])) / 2
+
+
+def flickering(m, gap=0.008):
+    """Faces that look the same way, overlap, and lie closer than gap: [(cm2, material, material, centre)]."""
+    groups = {}
+    for mat, corners in m["f"]:
+        n = m["vn"][corners[0][2]]
+        groups.setdefault(tuple(round(c, 3) for c in n), []).append((mat, [m["v"][c[0]] for c in corners]))
+    found = []
+    for n, faces in groups.items():
+        axis = max(range(3), key=lambda i: abs(n[i]))
+        i, j = [k for k in range(3) if k != axis]
+        flat = []
+        for mat, pts in faces:
+            poly = [(p[i], p[j]) for p in pts]
+            poly = poly if area(poly) > 0 else poly[::-1]
+            xs, ys = zip(*poly)
+            flat.append((sum(a * b for a, b in zip(n, pts[0])), mat, poly, min(xs), max(xs), min(ys), max(ys), pts[0][axis]))
+        flat.sort(key=lambda f: f[0])
+        for k, f in enumerate(flat):
+            for g in flat[k + 1:]:
+                if g[0] - f[0] >= gap:
+                    break
+                if f[3] >= g[4] or g[3] >= f[4] or f[5] >= g[6] or g[5] >= f[6]:
+                    continue
+                both = f[2]
+                for a, b in zip(g[2], g[2][1:] + g[2][:1]):
+                    both = clip(both, a, b) if both else both
+                size = area(both) if len(both) > 2 else 0
+                if size > 1e-4:
+                    centre = [0, 0, 0]
+                    centre[axis] = f[7]
+                    centre[i], centre[j] = (sum(p[k] for p in both) / len(both) for k in (0, 1))
+                    found.append((round(size * 1e4), f[1], g[1], tuple(round(c, 2) for c in centre)))
+    return sorted(found, reverse=True)
+
+
 def check_train(name, m, materials):
     """The cars must stay inside the space that enters_train() keeps clear, apart from wheels and roof clamps."""
     problems = []
@@ -110,6 +162,8 @@ def check_train(name, m, materials):
         problems.append("parts other than wheels or roof clamps reach the track")
     if any(sum(a * b for a, b in zip(cross(*[m["v"][c[0]] for c in f[:3]]), m["vn"][f[0][2]])) < 0 for _, f in m["f"]):
         problems.append("faces wound against their normals")
+    if overlaps := flickering(m):
+        problems.append(f"{len(overlaps)} overlapping faces will flicker, e.g. {overlaps[:3]}")
     return [f"{name}: {p}" for p in problems]
 
 
