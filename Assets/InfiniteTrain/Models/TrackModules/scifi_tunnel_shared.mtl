@@ -149,3 +149,28 @@ Kd 1.00 0.08 0.05
 Ke 1.00 0.06 0.03
 d 1.0
 illum 2
+
+newmtl Mat_Rail_Polished
+Kd 1.00 1.00 1.00
+Ks 0.90 0.90 0.90
+Ns 25.0
+map_Kd tex_rail_steel_albedo.png
+d 1.0
+illum 2
+
+newmtl Mat_Track_Sleeper
+Kd 1.00 1.00 1.00
+Ks 0.12 0.12 0.12
+Ns 25.0
+map_Kd tex_track_sleeper_albedo.png
+d 1.0
+illum 2
+
+newmtl Mat_Track_Bed
+Kd 0.36 0.34 0.32
+Ks 0.10 0.10 0.10
+Ns 25.0
+map_Kd tex_rough_concrete_albedo.png
+map_Bump tex_rough_concrete_normal.png
+d 1.0
+illum 2
