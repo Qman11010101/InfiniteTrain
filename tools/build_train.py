@@ -17,6 +17,7 @@ WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
 COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
 DECK = 15.0  # car 3: the coach ends and the open deck starts
+MACHINE = 25.0  # car 1: the machine room starts; everything ahead of it is one open space
 
 
 def sub(a, b):
@@ -203,14 +204,14 @@ def car1():
     for y in (.5, .8, 1.1, 1.4):
         m.boxes(3.9, 3.97, y - .03, y + .03, 2.0, 2.8, METAL)
     for a, b, y0, y1 in vents:
-        m.boxes(3.75, 3.8, y0, y1, a, b, VOID, {3: PANEL})
+        m.pair([(3.75, y0), (3.8, y0), (3.8, y1), (3.75, y1)], a, b, VOID, {3: PANEL})
         for i in range(6):
             m.boxes(3.82, 3.98, y0 + .08 + i * .25, y0 + .16 + i * .25, a, b, METAL)
-    # Driving desk, then the machine room with a corridor through it
+    # Driving desk, then a small machine room with a corridor through it
     m.box(-2.5, 2.5, 1.5, 2.4, 1.2, 2.0, METAL)
-    m.pair([(.8, 1.5), (IN, 1.5), (IN, 4.6), (3.35, 5.4), (.8, 5.4)], DECK, DECK + .1, PAINT)
-    m.box(-.8, .8, 3.9, 5.4, DECK, DECK + .1, PAINT)
-    m.boxes(.8, .9, 1.5, 5.4, DECK + .1, 29.75, PAINT)
+    m.pair([(.8, 1.5), (IN, 1.5), (IN, 4.6), (3.35, 5.4), (.8, 5.4)], MACHINE, MACHINE + .1, PAINT)
+    m.box(-.8, .8, 3.9, 5.4, MACHINE, MACHINE + .1, PAINT)
+    m.boxes(.8, .9, 1.5, 5.4, MACHINE + .1, 29.75, PAINT)
     running_gear(m, [(3.8, 6.2), (13.8, 16.2), (23.8, 26.2)], [(2, 4), (26, 28)])
     m.write("train_car1")
 
