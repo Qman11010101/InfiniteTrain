@@ -104,6 +104,9 @@ def seams():
     for kind in ("standard", "plain", "signal"):
         yield f"st_50m_{kind}", st
         yield st, f"st_50m_{kind}"
+    for kind in ("signal", "substation"):
+        yield f"oa_50m_{kind}", AREAS["oa"]
+        yield AREAS["oa"], f"oa_50m_{kind}"
     for area, body in AREAS.items():
         yield st, f"transition_st_to_{area}_50m"
         yield f"transition_st_to_{area}_50m", body
