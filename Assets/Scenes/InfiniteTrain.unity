@@ -1745,6 +1745,7 @@ Transform:
   - {fileID: 1234693547}
   - {fileID: 2029614290}
   - {fileID: 1682021955}
+  - {fileID: 2052933078}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &104223460
@@ -4784,10 +4785,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 5eb5608d93abc5243b3c72d834ae99d0,
+        type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.625
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5eb5608d93abc5243b3c72d834ae99d0,
         type: 3}
       propertyPath: m_Name
       value: train_car1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8164078558771037576, guid: 5eb5608d93abc5243b3c72d834ae99d0,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7732,10 +7743,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 94d8fabf2b6ef2a428fb2fbd7e664678,
+        type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.625
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 94d8fabf2b6ef2a428fb2fbd7e664678,
         type: 3}
       propertyPath: m_Name
       value: train_car2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8164078558771037576, guid: 94d8fabf2b6ef2a428fb2fbd7e664678,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10234,10 +10255,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: bbc7fb7dd3b455145b2a568246a2f83c,
+        type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.625
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: bbc7fb7dd3b455145b2a568246a2f83c,
         type: 3}
       propertyPath: m_Name
       value: train_gangway
+      objectReference: {fileID: 0}
+    - target: {fileID: 8164078558771037576, guid: bbc7fb7dd3b455145b2a568246a2f83c,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12787,10 +12818,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: bbc7fb7dd3b455145b2a568246a2f83c,
+        type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.625
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: bbc7fb7dd3b455145b2a568246a2f83c,
         type: 3}
       propertyPath: m_Name
       value: train_gangway
+      objectReference: {fileID: 0}
+    - target: {fileID: 8164078558771037576, guid: bbc7fb7dd3b455145b2a568246a2f83c,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13038,10 +13079,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 87b1ad4c1f30fd14c8bde0ee94baea69,
+        type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 0.625
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 87b1ad4c1f30fd14c8bde0ee94baea69,
         type: 3}
       propertyPath: m_Name
       value: train_car3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8164078558771037576, guid: 87b1ad4c1f30fd14c8bde0ee94baea69,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13054,6 +13105,252 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2041487903}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2052933077
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2052933078}
+  - component: {fileID: 2052933079}
+  m_Layer: 0
+  m_Name: TrainLightProbes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2052933078
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052933077}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100912192}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!220 &2052933079
+LightProbeGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052933077}
+  m_Enabled: 1
+  m_SourcePositions:
+  - {x: -3, y: 0.3, z: -46}
+  - {x: -3, y: 1.6, z: -46}
+  - {x: -3, y: 2.8, z: -46}
+  - {x: 0, y: 0.3, z: -46}
+  - {x: 0, y: 1.6, z: -46}
+  - {x: 0, y: 2.8, z: -46}
+  - {x: 3, y: 0.3, z: -46}
+  - {x: 3, y: 1.6, z: -46}
+  - {x: 3, y: 2.8, z: -46}
+  - {x: -3, y: 0.3, z: -42}
+  - {x: -3, y: 1.6, z: -42}
+  - {x: -3, y: 2.8, z: -42}
+  - {x: 0, y: 0.3, z: -42}
+  - {x: 0, y: 1.6, z: -42}
+  - {x: 0, y: 2.8, z: -42}
+  - {x: 3, y: 0.3, z: -42}
+  - {x: 3, y: 1.6, z: -42}
+  - {x: 3, y: 2.8, z: -42}
+  - {x: -3, y: 0.3, z: -38}
+  - {x: -3, y: 1.6, z: -38}
+  - {x: -3, y: 2.8, z: -38}
+  - {x: 0, y: 0.3, z: -38}
+  - {x: 0, y: 1.6, z: -38}
+  - {x: 0, y: 2.8, z: -38}
+  - {x: 3, y: 0.3, z: -38}
+  - {x: 3, y: 1.6, z: -38}
+  - {x: 3, y: 2.8, z: -38}
+  - {x: -3, y: 0.3, z: -34}
+  - {x: -3, y: 1.6, z: -34}
+  - {x: -3, y: 2.8, z: -34}
+  - {x: 0, y: 0.3, z: -34}
+  - {x: 0, y: 1.6, z: -34}
+  - {x: 0, y: 2.8, z: -34}
+  - {x: 3, y: 0.3, z: -34}
+  - {x: 3, y: 1.6, z: -34}
+  - {x: 3, y: 2.8, z: -34}
+  - {x: -3, y: 0.3, z: -30}
+  - {x: -3, y: 1.6, z: -30}
+  - {x: -3, y: 2.8, z: -30}
+  - {x: 0, y: 0.3, z: -30}
+  - {x: 0, y: 1.6, z: -30}
+  - {x: 0, y: 2.8, z: -30}
+  - {x: 3, y: 0.3, z: -30}
+  - {x: 3, y: 1.6, z: -30}
+  - {x: 3, y: 2.8, z: -30}
+  - {x: -3, y: 0.3, z: -26}
+  - {x: -3, y: 1.6, z: -26}
+  - {x: -3, y: 2.8, z: -26}
+  - {x: 0, y: 0.3, z: -26}
+  - {x: 0, y: 1.6, z: -26}
+  - {x: 0, y: 2.8, z: -26}
+  - {x: 3, y: 0.3, z: -26}
+  - {x: 3, y: 1.6, z: -26}
+  - {x: 3, y: 2.8, z: -26}
+  - {x: -3, y: 0.3, z: -22}
+  - {x: -3, y: 1.6, z: -22}
+  - {x: -3, y: 2.8, z: -22}
+  - {x: 0, y: 0.3, z: -22}
+  - {x: 0, y: 1.6, z: -22}
+  - {x: 0, y: 2.8, z: -22}
+  - {x: 3, y: 0.3, z: -22}
+  - {x: 3, y: 1.6, z: -22}
+  - {x: 3, y: 2.8, z: -22}
+  - {x: -3, y: 0.3, z: -18}
+  - {x: -3, y: 1.6, z: -18}
+  - {x: -3, y: 2.8, z: -18}
+  - {x: 0, y: 0.3, z: -18}
+  - {x: 0, y: 1.6, z: -18}
+  - {x: 0, y: 2.8, z: -18}
+  - {x: 3, y: 0.3, z: -18}
+  - {x: 3, y: 1.6, z: -18}
+  - {x: 3, y: 2.8, z: -18}
+  - {x: -3, y: 0.3, z: -14}
+  - {x: -3, y: 1.6, z: -14}
+  - {x: -3, y: 2.8, z: -14}
+  - {x: 0, y: 0.3, z: -14}
+  - {x: 0, y: 1.6, z: -14}
+  - {x: 0, y: 2.8, z: -14}
+  - {x: 3, y: 0.3, z: -14}
+  - {x: 3, y: 1.6, z: -14}
+  - {x: 3, y: 2.8, z: -14}
+  - {x: -3, y: 0.3, z: -10}
+  - {x: -3, y: 1.6, z: -10}
+  - {x: -3, y: 2.8, z: -10}
+  - {x: 0, y: 0.3, z: -10}
+  - {x: 0, y: 1.6, z: -10}
+  - {x: 0, y: 2.8, z: -10}
+  - {x: 3, y: 0.3, z: -10}
+  - {x: 3, y: 1.6, z: -10}
+  - {x: 3, y: 2.8, z: -10}
+  - {x: -3, y: 0.3, z: -6}
+  - {x: -3, y: 1.6, z: -6}
+  - {x: -3, y: 2.8, z: -6}
+  - {x: 0, y: 0.3, z: -6}
+  - {x: 0, y: 1.6, z: -6}
+  - {x: 0, y: 2.8, z: -6}
+  - {x: 3, y: 0.3, z: -6}
+  - {x: 3, y: 1.6, z: -6}
+  - {x: 3, y: 2.8, z: -6}
+  - {x: -3, y: 0.3, z: -2}
+  - {x: -3, y: 1.6, z: -2}
+  - {x: -3, y: 2.8, z: -2}
+  - {x: 0, y: 0.3, z: -2}
+  - {x: 0, y: 1.6, z: -2}
+  - {x: 0, y: 2.8, z: -2}
+  - {x: 3, y: 0.3, z: -2}
+  - {x: 3, y: 1.6, z: -2}
+  - {x: 3, y: 2.8, z: -2}
+  - {x: -3, y: 0.3, z: 2}
+  - {x: -3, y: 1.6, z: 2}
+  - {x: -3, y: 2.8, z: 2}
+  - {x: 0, y: 0.3, z: 2}
+  - {x: 0, y: 1.6, z: 2}
+  - {x: 0, y: 2.8, z: 2}
+  - {x: 3, y: 0.3, z: 2}
+  - {x: 3, y: 1.6, z: 2}
+  - {x: 3, y: 2.8, z: 2}
+  - {x: -3, y: 0.3, z: 6}
+  - {x: -3, y: 1.6, z: 6}
+  - {x: -3, y: 2.8, z: 6}
+  - {x: 0, y: 0.3, z: 6}
+  - {x: 0, y: 1.6, z: 6}
+  - {x: 0, y: 2.8, z: 6}
+  - {x: 3, y: 0.3, z: 6}
+  - {x: 3, y: 1.6, z: 6}
+  - {x: 3, y: 2.8, z: 6}
+  - {x: -3, y: 0.3, z: 10}
+  - {x: -3, y: 1.6, z: 10}
+  - {x: -3, y: 2.8, z: 10}
+  - {x: 0, y: 0.3, z: 10}
+  - {x: 0, y: 1.6, z: 10}
+  - {x: 0, y: 2.8, z: 10}
+  - {x: 3, y: 0.3, z: 10}
+  - {x: 3, y: 1.6, z: 10}
+  - {x: 3, y: 2.8, z: 10}
+  - {x: -3, y: 0.3, z: 14}
+  - {x: -3, y: 1.6, z: 14}
+  - {x: -3, y: 2.8, z: 14}
+  - {x: 0, y: 0.3, z: 14}
+  - {x: 0, y: 1.6, z: 14}
+  - {x: 0, y: 2.8, z: 14}
+  - {x: 3, y: 0.3, z: 14}
+  - {x: 3, y: 1.6, z: 14}
+  - {x: 3, y: 2.8, z: 14}
+  - {x: 0, y: 0.3, z: 18}
+  - {x: 0, y: 1.6, z: 18}
+  - {x: 0, y: 2.8, z: 18}
+  - {x: 0, y: 0.3, z: 22}
+  - {x: 0, y: 1.6, z: 22}
+  - {x: 0, y: 2.8, z: 22}
+  - {x: -3, y: 0.3, z: 26}
+  - {x: -3, y: 1.6, z: 26}
+  - {x: -3, y: 2.8, z: 26}
+  - {x: 0, y: 0.3, z: 26}
+  - {x: 0, y: 1.6, z: 26}
+  - {x: 0, y: 2.8, z: 26}
+  - {x: 3, y: 0.3, z: 26}
+  - {x: 3, y: 1.6, z: 26}
+  - {x: 3, y: 2.8, z: 26}
+  - {x: -3, y: 0.3, z: 30}
+  - {x: -3, y: 1.6, z: 30}
+  - {x: -3, y: 2.8, z: 30}
+  - {x: 0, y: 0.3, z: 30}
+  - {x: 0, y: 1.6, z: 30}
+  - {x: 0, y: 2.8, z: 30}
+  - {x: 3, y: 0.3, z: 30}
+  - {x: 3, y: 1.6, z: 30}
+  - {x: 3, y: 2.8, z: 30}
+  - {x: -3, y: 0.3, z: 34}
+  - {x: -3, y: 1.6, z: 34}
+  - {x: -3, y: 2.8, z: 34}
+  - {x: 0, y: 0.3, z: 34}
+  - {x: 0, y: 1.6, z: 34}
+  - {x: 0, y: 2.8, z: 34}
+  - {x: 3, y: 0.3, z: 34}
+  - {x: 3, y: 1.6, z: 34}
+  - {x: 3, y: 2.8, z: 34}
+  - {x: -3, y: 0.3, z: 38}
+  - {x: -3, y: 1.6, z: 38}
+  - {x: -3, y: 2.8, z: 38}
+  - {x: 0, y: 0.3, z: 38}
+  - {x: 0, y: 1.6, z: 38}
+  - {x: 0, y: 2.8, z: 38}
+  - {x: 3, y: 0.3, z: 38}
+  - {x: 3, y: 1.6, z: 38}
+  - {x: 3, y: 2.8, z: 38}
+  - {x: -3, y: 0.3, z: 42}
+  - {x: -3, y: 1.6, z: 42}
+  - {x: -3, y: 2.8, z: 42}
+  - {x: 0, y: 0.3, z: 42}
+  - {x: 0, y: 1.6, z: 42}
+  - {x: 0, y: 2.8, z: 42}
+  - {x: 3, y: 0.3, z: 42}
+  - {x: 3, y: 1.6, z: 42}
+  - {x: 3, y: 2.8, z: 42}
+  - {x: -3, y: 0.3, z: 46}
+  - {x: -3, y: 1.6, z: 46}
+  - {x: -3, y: 2.8, z: 46}
+  - {x: 0, y: 0.3, z: 46}
+  - {x: 0, y: 1.6, z: 46}
+  - {x: 0, y: 2.8, z: 46}
+  - {x: 3, y: 0.3, z: 46}
+  - {x: 3, y: 1.6, z: 46}
+  - {x: 3, y: 2.8, z: 46}
+  m_Dering: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
