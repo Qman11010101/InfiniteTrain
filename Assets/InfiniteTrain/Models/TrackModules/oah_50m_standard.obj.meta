@@ -3,7 +3,47 @@ guid: b342ba5be6a850a49b9eae5cd53d70d8
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Concrete_RoughWall
+    second: {fileID: 2100000, guid: 53e32669e55aa6049a09a562075894a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Emissive_Amber
+    second: {fileID: 2100000, guid: 93bef8832d4c2c84f942558a7d2e6a39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Emissive_MainLight
+    second: {fileID: 2100000, guid: 34749b1125d742d45855733bd0ce9754, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Hazard_Stripes
+    second: {fileID: 2100000, guid: ef9580759649b3e48aa902ac5befcbd1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_LIM_Alloy
+    second: {fileID: 2100000, guid: 0226574a429756e46b26bd74dff5fde5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Rails_Steel
+    second: {fileID: 2100000, guid: b1ce6c8f769b7d24b966e8d4ad342c5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Rusted_Iron
+    second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Smooth_Metal
+    second: {fileID: 2100000, guid: 2b10ea0985bc95349b9c555fbd163caf, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
