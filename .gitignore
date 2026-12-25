@@ -79,3 +79,6 @@ crashlytics-build.properties
 
 # ClientSim play-mode data
 /ClientSimStorage/
+
+/Assets/DeckAudioLocal/
+/Assets/DeckAudioLocal.meta

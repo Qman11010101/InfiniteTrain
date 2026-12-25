@@ -1,0 +1,96 @@
+using UdonSharp;
+using UnityEngine;
+using VRC.SDKBase;
+
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public class DeckAudio : UdonSharpBehaviour
+{
+    public Transform moving;
+    public AudioSource body, hum, floor, roof, pressure, walls, distant, open, lower, upper;
+    public AudioSource[] latches;
+    public float[] gripZ = { 44, 22, 11, -11, -20, -30 };
+    public float openStart, openEnd, lowerStart, lowerEnd, upperStart, upperEnd;
+    public bool suspendedOpen;
+    [Range(0f, 1f)] public float volume = .45f;
+    private float previous;
+    private bool ready;
+
+    private void Start()
+    {
+        body.Play();
+        hum.Play();
+        floor.Play();
+        roof.Play();
+        pressure.Play();
+        walls.Play();
+        distant.Play();
+        open.Play();
+        lower.Play();
+        upper.Play();
+    }
+
+    private float Zone(float z, float start, float end, float fadeIn, float fadeOut)
+    {
+        if (end <= start) return 0f;
+        return Mathf.SmoothStep(0f, 1f, (z - start) / fadeIn)
+            * Mathf.SmoothStep(1f, 0f, (z - end) / fadeOut);
+    }
+
+    private void LateUpdate()
+    {
+        VRCPlayerApi player = Networking.LocalPlayer;
+        if (!Utilities.IsValid(player)) return;
+        Vector3 head = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
+        float distance = Vector3.Distance(head, transform.position);
+        float gain = volume * Mathf.SmoothStep(1f, 0f, (distance - 8f) / 6f);
+        float travel = -moving.localPosition.z;
+        Mix(travel, head.z, gain);
+    }
+
+    public void Mix(float travel, float listenerZ, float gain)
+    {
+        float z = travel + listenerZ;
+        float oa = Zone(z, openStart, openEnd, 22f, 14f);
+        float mt = Zone(z, lowerStart, lowerEnd, 22f, 14f);
+        float mth = Zone(z, upperStart, upperEnd, 22f, 14f);
+        float outside = oa + mt + mth;
+        float wallLoss = Zone(z, openStart, openEnd, 7f, 4f)
+            + Zone(z, lowerStart, lowerEnd, 7f, 4f)
+            + Zone(z, upperStart, upperEnd, 7f, 4f);
+        float airLoss = Zone(z, openStart, openEnd, 10f, 9f)
+            + Zone(z, lowerStart, lowerEnd, 10f, 9f)
+            + Zone(z, upperStart, upperEnd, 10f, 9f);
+
+        float start = suspendedOpen ? openStart : upperStart;
+        float end = suspendedOpen ? openEnd : upperEnd;
+        float hanging = 0f;
+        if (end > start)
+        {
+            for (int i = 0; i < gripZ.Length; i++)
+            {
+                float contact = travel + gripZ[i];
+                float last = previous + gripZ[i];
+                float attach = start - 175f;
+                float detach = end + 175f;
+                hanging += Zone(contact, attach, detach - 6f, 6f, 6f);
+                latches[i].volume = gain;
+                if (ready && travel > previous && travel - previous < 20f &&
+                    ((last < attach && contact >= attach) || (last < detach && contact >= detach)))
+                    latches[i].Play();
+            }
+            hanging /= gripZ.Length;
+        }
+        previous = travel;
+        ready = true;
+        body.volume = gain * (1f - .26f * outside);
+        hum.volume = gain;
+        floor.volume = gain * Mathf.Sqrt(1f - hanging);
+        roof.volume = gain * Mathf.Sqrt(hanging);
+        pressure.volume = gain * (1f - airLoss);
+        walls.volume = gain * (1f - .85f * wallLoss - .15f * outside);
+        open.volume = gain * oa;
+        lower.volume = gain * mt;
+        upper.volume = gain * mth;
+        distant.volume = gain * (mt + mth);
+    }
+}

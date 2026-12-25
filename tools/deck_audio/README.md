@@ -1,0 +1,17 @@
+# 3号車デッキの音響試聴
+
+Unity 2022.3.22f1 とプロジェクトの VRChat Worlds SDK を使用する。音源と試聴シーンはローカル専用。元音源のある Sonniss GDC 2019 フォルダを指定し、リポジトリ直下で Python 3、NumPy、SciPy、FFmpeg を使って生成する。
+
+```powershell
+python tools/deck_audio/render.py "D:/sound_material/gdc2019-sonniss"
+```
+
+Unity の「InfiniteTrain → Build local deck audio scenes」で `Assets/DeckAudioLocal` の試聴シーン3本を再生成する。同名の試聴シーンは上書きされる。元の走行テストと本編シーンは保存しない。
+
+- StOaRideTest は床下走行で ST と OA を往復する。
+- StOahRideTest は ST 内で床下と屋根の走行音を切り替える。
+- StMtRideTest は ST、MT、ST、MTH、ST の順に通る。
+
+ClientSim の開始位置は3号車のデッキ中央。音量は Train/Car3/Deck Audio の Volume で調節する。デッキ中央から頭部まで8 m以内は等音量、14 mで消音する。通常速度120 km/hでの試聴用で、停止・変速に合わせた音程制御は含まない。
+
+Unity のバッチ実行で `-executeMethod DeckAudioBuilder.Verify` を指定すると、試聴シーンを再生成し、保存後の参照と各区間の音量を検査する。
