@@ -16,6 +16,8 @@ GRIPS = [((0, *sorted((side * x0, side * x1))), (1, y0, y1)) for side in (-1, 1)
 SHOE = ((0, -1.70, -1.40), (1, 6.75, 7.55))
 # The hung rail laid over the last three ST modules, so it is 150 m long.
 HUNG_RAIL = "st_hung_rail_150m"
+# The hazard stripe on the ST kerb ends on purpose where MT begins.
+STRIPE_END = {(-6.58, 0.6), (-6.58, 0.74)}
 AREAS = {"oa": "oa_50m_standard", "oah": "oah_50m_standard", "mt": "mt_50m_standard", "mth": "mth_50m_standard"}
 
 
@@ -62,6 +64,22 @@ def enters(points, box):
 
 def end_profile(model, z):
     return {(round(x, 2), round(y, 2)) for x, y, vz in model["v"] if abs(vz - z) < 0.02}
+
+
+def off_outline(points, model, z):
+    """Points that do not lie on any edge the model has at z. An extra point along a shared edge leaves no gap."""
+    edges = set()
+    for _, corners in model["f"]:
+        pts = [model["v"][c[0]] for c in corners]
+        edges |= {(a[:2], b[:2]) for a, b in zip(pts, pts[1:] + pts[:1]) if abs(a[2] - z) < 0.02 and abs(b[2] - z) < 0.02}
+
+    def on(p, a, b):
+        d = (b[0] - a[0], b[1] - a[1])
+        size = d[0] ** 2 + d[1] ** 2
+        t = max(0, min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / size)) if size else 0
+        # end_profile rounds to 1 cm, so a point can sit up to 7 mm off its own edge.
+        return (a[0] + t * d[0] - p[0]) ** 2 + (a[1] + t * d[1] - p[1]) ** 2 < 0.0075 ** 2
+    return {p for p in points if not any(on(p, a, b) for a, b in edges)}
 
 
 def check_mtl(path):
@@ -220,7 +238,10 @@ def main():
         for i, other in ((0, back), (1, front)):  # ST carries the hung rail where it meets OAH or MTH
             if other in {f"transition_{t}_50m" for t in ("st_to_oah", "st_to_mth", "oah_to_st", "mth_to_st")} and (front, back)[i].startswith("st_"):
                 ends[i] |= hung_end
-        if gap := ends[0] ^ ends[1]:
+        gap = off_outline(ends[0] - ends[1], models[back], -25) | off_outline(ends[1] - ends[0], models[front], 25)
+        if {front, back} in ({"transition_st_to_mt_50m", AREAS["mt"]}, {"transition_mt_to_st_50m", AREAS["mt"]}):
+            gap -= STRIPE_END
+        if gap:
             problems.append(f"seam {front} -> {back}: {len(gap)} unmatched points, e.g. {sorted(gap)[:3]}")
     train = {p.stem: load(p) for p in sorted((ASSETS / "Models/Train").glob("*.obj"))}
     if train:
