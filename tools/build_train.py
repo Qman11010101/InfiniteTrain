@@ -230,6 +230,7 @@ def car1():
     m.box(-.35, .35, .75, 1.25, -.3, 0, METAL)
     # Crew door, ladder and grab rails, all inside the 8 m body width
     m.boxes(3.78, 3.9, 1.5, 2.6, 1.9, 2.9, METAL)
+    m.boxes(IN, 3.9, 1.38, 1.5, 1.9, 2.9, METAL)  # sill: carries the floor out under the door
     m.boxes(3.78, 3.9, 3.5, 3.7, 1.9, 2.9, METAL)
     m.boxes(3.78, 3.9, 2.6, 3.5, 1.9, 2.1, METAL)
     m.boxes(3.78, 3.9, 2.6, 3.5, 2.7, 2.9, METAL)
