@@ -3,39 +3,17 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UdonSharpEditor;
-using VRC.SDK3.Components;
 
 public static partial class DeckAudioBuilder
 {
     const string Folder = "Assets/DeckAudioLocal/";
-
-    static AudioSource Source(DeckAudio deck, string clip, float y = 0, float z = 0)
-    {
-        var obj = new GameObject(clip);
-        obj.transform.SetParent(deck.transform, false);
-        obj.transform.localPosition = new Vector3(0, y, z);
-        var audio = obj.AddComponent<AudioSource>();
-        audio.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + clip + ".wav");
-        if (!audio.clip) throw new System.IO.FileNotFoundException(clip);
-        audio.loop = clip != "Latch";
-        audio.playOnAwake = false;
-        audio.volume = 0;
-        audio.dopplerLevel = 0;
-        audio.spatialBlend = y == 0 ? 0 : 1;
-        var spatial = obj.AddComponent<VRCSpatialAudioSource>();
-        spatial.EnableSpatialization = y != 0;
-        spatial.Gain = 0;
-        spatial.Near = 14;
-        spatial.Far = 100;
-        return audio;
-    }
 
     [MenuItem("InfiniteTrain/Build local deck audio scenes")]
     public static void Build()
     {
         if (!AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "Body.wav"))
             throw new System.IO.FileNotFoundException("Run tools/deck_audio/render.py first.");
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         foreach (var route in new[] {"StOaRideTest", "StOahRideTest", "StMtRideTest"})
             MakeScene(route);
         EditorSceneManager.OpenScene(Folder + "StOaRideTest.unity");
@@ -51,25 +29,10 @@ public static partial class DeckAudioBuilder
         var train = GameObject.Find("Train");
         SceneManager.MoveGameObjectToScene(train, scene);
         EditorSceneManager.CloseScene(home, true);
-        var obj = new GameObject("Deck Audio");
-        obj.transform.SetParent(train.transform.Find("Car3"), false);
-        obj.transform.localPosition = new Vector3(0, 1.5f, -7.5f);
-        spawn.position = obj.transform.position + Vector3.down * 1.4f;
-        var deck = obj.AddUdonSharpComponent<DeckAudio>();
+        var deck = train.transform.Find("Car3/Deck Audio").GetComponent<DeckAudio>();
         deck.moving = moving;
-        deck.body = Source(deck,"Body");
-        deck.hum = Source(deck,"Hum");
-        deck.floor = Source(deck,"Floor",-2.8f);
-        deck.roof = Source(deck,"Roof",4.25f,7.5f);
-        deck.pressure = Source(deck,"Pressure");
-        deck.walls = Source(deck,"Walls");
-        deck.open = Source(deck,"Open");
-        deck.distant = Source(deck,"Distant");
-        deck.lower = Source(deck,"Lower");
-        deck.upper = Source(deck,"Upper");
-        deck.latches = new AudioSource[deck.gripZ.Length];
-        for (int i = 0; i < deck.gripZ.Length; ++i)
-            deck.latches[i] = Source(deck,"Latch",4.25f, deck.gripZ[i] - obj.transform.position.z);
+        DeckClipBinding.Bind(deck.transform);
+        spawn.position = deck.transform.position + Vector3.down * 1.4f;
 
         foreach (Transform marker in moving)
         {
