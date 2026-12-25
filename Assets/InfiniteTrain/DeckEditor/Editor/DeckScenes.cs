@@ -33,14 +33,16 @@ public static partial class DeckAudioBuilder
         deck.moving = moving;
         spawn.position = deck.transform.position + Vector3.down * 1.4f;
 
+        deck.openStart = deck.openEnd = deck.abyssStart = deck.abyssEnd = 0;
+        deck.lowerStart = deck.lowerEnd = deck.upperStart = deck.upperEnd = 0;
         foreach (Transform marker in moving)
         {
             float z = marker.localPosition.z;
             switch (marker.name)
             {
-                case "transition_st_to_oah_50m": deck.suspendedOpen = true; deck.openStart = z; break;
+                case "transition_st_to_oah_50m": deck.abyssStart = z; break;
                 case "transition_st_to_oa_50m": deck.openStart = z; break;
-                case "transition_oah_to_st_50m":
+                case "transition_oah_to_st_50m": deck.abyssEnd = z; break;
                 case "transition_oa_to_st_50m": deck.openEnd = z; break;
                 case "transition_st_to_mt_50m": deck.lowerStart = z; break;
                 case "transition_mt_to_st_50m": deck.lowerEnd = z; break;
@@ -48,11 +50,11 @@ public static partial class DeckAudioBuilder
                 case "transition_mth_to_st_50m": deck.upperEnd = z; break;
             }
         }
-        if (deck.openEnd <= 0 && deck.upperEnd <= 0) throw new System.Exception("No route markers");
-        DeckClipBinding.Bind(deck.transform, deck.suspendedOpen);
+        if (deck.openEnd <= 0 && deck.abyssEnd <= 0 && deck.upperEnd <= 0) throw new System.Exception("No route markers");
+        DeckClipBinding.Bind(deck.transform);
         UdonSharpEditorUtility.CopyProxyToUdon(deck);
         if (!EditorSceneManager.SaveScene(scene, Folder + route + ".unity", true))
             throw new System.Exception("Could not save preview");
-        Debug.Log($"Deck preview {route} at {spawn.position}, ends {deck.openEnd}/{deck.lowerEnd}/{deck.upperEnd}");
+        Debug.Log($"Deck preview {route} at {spawn.position}, ends {deck.openEnd}/{deck.abyssEnd}/{deck.lowerEnd}/{deck.upperEnd}");
     }
 }

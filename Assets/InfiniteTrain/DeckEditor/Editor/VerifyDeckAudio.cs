@@ -15,7 +15,7 @@ public static partial class DeckAudioBuilder
             var deck = GameObject.Find("Deck Audio").GetComponent<DeckAudio>();
             var udon = UdonSharpEditorUtility.GetBackingUdonBehaviour(deck);
             Require(udon && udon.programSource && deck.moving && deck.latches.Length == 6);
-            Require(deck.GetComponentsInChildren<AudioSource>().Length == 16);
+            Require(deck.GetComponentsInChildren<AudioSource>().Length == 17);
             foreach (var source in deck.GetComponentsInChildren<AudioSource>())
                 Require(source.clip && !source.playOnAwake);
             float z = deck.transform.position.z;
@@ -34,9 +34,9 @@ public static partial class DeckAudioBuilder
             }
             else
             {
-                Require(deck.open.clip.name == (route == "StOahRideTest" ? "OpenHanging" : "Open"));
-                Require(deck.open.clip.channels == 2);
-                Require(deck.open.volume > .99f && deck.distant.volume < .01f);
+                var open = route == "StOahRideTest" ? deck.openHanging : deck.open;
+                Require(open.clip.channels == 2);
+                Require(open.volume > .99f && deck.distant.volume < .01f);
                 Require((route == "StOahRideTest" ? deck.roof : deck.floor).volume > .99f);
             }
             if (route != "StOaRideTest")

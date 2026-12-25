@@ -259,3 +259,21 @@ Kd 1.00 1.00 1.00
 map_Kd tex_decal_oa_grime.png
 d 1.0
 illum 1
+
+newmtl Mat_FarColumn_OA
+Kd 0.55 0.58 0.60
+
+newmtl Mat_FarColumn_OAH
+Kd 0.15 0.18 0.20
+
+newmtl Mat_FarLight_OA
+Kd 1 0.1 0.05
+
+newmtl Mat_FarLight_OAH
+Kd 1 0.1 0.05
+
+newmtl Mat_OA_TrackBed
+Kd 0.35 0.34 0.33
+
+newmtl Mat_FarLight_Wall
+Kd 1 0.1 0.05

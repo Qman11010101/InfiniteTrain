@@ -13,8 +13,8 @@ public class TunnelLightmaps : UdonSharpBehaviour
     {
         for (int i = 0; i < modules.Length; i++)
         {
-            Renderer[] to = modules[i].GetComponentsInChildren<Renderer>();
-            Renderer[] from = bakedModules[i].GetComponentsInChildren<Renderer>();
+            Renderer[] to = modules[i].GetComponentsInChildren<Renderer>(true);
+            Renderer[] from = bakedModules[i].GetComponentsInChildren<Renderer>(true);
             for (int k = 0; k < to.Length; k++)
             {
                 to[k].lightmapIndex = from[k].lightmapIndex;

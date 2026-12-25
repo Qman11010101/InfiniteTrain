@@ -6,11 +6,11 @@ using VRC.SDKBase;
 public class DeckAudio : UdonSharpBehaviour
 {
     public Transform moving;
-    public AudioSource body, hum, floor, roof, pressure, walls, distant, open, lower, upper;
+    public AudioSource body, hum, floor, roof, pressure, walls, distant, open, openHanging, lower, upper;
     public AudioSource[] latches;
     public float[] gripZ = { 44, 22, 11, -11, -20, -30 };
-    public float openStart, openEnd, lowerStart, lowerEnd, upperStart, upperEnd;
-    public bool suspendedOpen;
+    [Tooltip("Where OA, OAH, MT and MTH begin and end along the route. Leave both at 0 for an area the route does not have.")]
+    public float openStart, openEnd, abyssStart, abyssEnd, lowerStart, lowerEnd, upperStart, upperEnd;
     [Range(0f, 1f)] public float volume = .45f;
     private float previous;
     private bool ready;
@@ -25,6 +25,7 @@ public class DeckAudio : UdonSharpBehaviour
         walls.Play();
         distant.Play();
         open.Play();
+        openHanging.Play();
         lower.Play();
         upper.Play();
     }
@@ -51,18 +52,24 @@ public class DeckAudio : UdonSharpBehaviour
     {
         float z = travel + listenerZ;
         float oa = Zone(z, openStart, openEnd, 22f, 14f);
+        float oah = Zone(z, abyssStart, abyssEnd, 22f, 14f);
         float mt = Zone(z, lowerStart, lowerEnd, 22f, 14f);
         float mth = Zone(z, upperStart, upperEnd, 22f, 14f);
-        float outside = oa + mt + mth;
+        float outside = Mathf.Min(1f, oa + oah + mt + mth);
         float wallLoss = Zone(z, openStart, openEnd, 7f, 4f)
+            + Zone(z, abyssStart, abyssEnd, 7f, 4f)
             + Zone(z, lowerStart, lowerEnd, 7f, 4f)
             + Zone(z, upperStart, upperEnd, 7f, 4f);
+        wallLoss = Mathf.Min(1f, wallLoss);
         float airLoss = Zone(z, openStart, openEnd, 10f, 9f)
+            + Zone(z, abyssStart, abyssEnd, 10f, 9f)
             + Zone(z, lowerStart, lowerEnd, 10f, 9f)
             + Zone(z, upperStart, upperEnd, 10f, 9f);
+        airLoss = Mathf.Min(1f, airLoss);
 
-        float start = suspendedOpen ? openStart : upperStart;
-        float end = suspendedOpen ? openEnd : upperEnd;
+        // The train hangs from the first suspended area to the end of the last one; OAH runs straight into MTH.
+        float start = abyssEnd > abyssStart ? abyssStart : upperStart;
+        float end = upperEnd > upperStart ? upperEnd : abyssEnd;
         float hanging = 0f;
         if (end > start)
         {
@@ -89,6 +96,7 @@ public class DeckAudio : UdonSharpBehaviour
         pressure.volume = gain * (1f - airLoss);
         walls.volume = gain * (1f - .85f * wallLoss - .15f * outside);
         open.volume = gain * oa;
+        openHanging.volume = gain * oah;
         lower.volume = gain * mt;
         upper.volume = gain * mth;
         distant.volume = gain * (mt + mth);
