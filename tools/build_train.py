@@ -164,7 +164,10 @@ class Model:
                 axis = max(range(3), key=lambda i: abs(n[i]))
                 corners = []
                 for p in pts:
-                    uv = [(p[2], p[1]), (p[0], p[2]), (p[0], p[1])][axis]
+                    if mat == HAZARD:  # u - v is x - y + z on every face, so the stripes run on around corners
+                        uv = [(p[2], p[1] - p[0]), (p[0], p[1] - p[2]), (p[0], p[1] - p[2])][axis]
+                    else:
+                        uv = [(p[2], p[1]), (p[0], p[2]), (p[0], p[1])][axis]
                     v = vs.setdefault("%.4f %.4f %.4f" % p, len(vs) + 1)
                     t = ts.setdefault("%.4f %.4f" % (uv[0] * k, uv[1] * k), len(ts) + 1)
                     m = ns.setdefault("%.4f %.4f %.4f" % n, len(ns) + 1)
