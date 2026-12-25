@@ -8,6 +8,8 @@ python tools/deck_audio/render.py "D:/sound_material/gdc2019-sonniss"
 
 本編の `Assets/Scenes/InfiniteTrain.unity` では、再生開始時とビルド時に `Train/Car3/Deck Audio` 以下の各 AudioSource と同名の WAV を割り当てる。編集時の AudioClip 欄は空でよい。本編では3号車の後方へ移動すると音が聞こえる。
 
+OA の遠い設備音は `Open.wav`、OAH の低いうねりと金属音は `OpenHanging.wav` に収録する。両方とも31秒のステレオループで、上の生成コマンドに `--abyss-only` を付けるとこの2本だけを更新する。
+
 Unity の「InfiniteTrain → Build local deck audio scenes」で `Assets/DeckAudioLocal` の試聴シーン3本を再生成する。同名の試聴シーンは上書きされる。元の走行テストと本編シーンは保存しない。
 
 - StOaRideTest は床下走行で ST と OA を往復する。

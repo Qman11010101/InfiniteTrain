@@ -31,7 +31,6 @@ public static partial class DeckAudioBuilder
         EditorSceneManager.CloseScene(home, true);
         var deck = train.transform.Find("Car3/Deck Audio").GetComponent<DeckAudio>();
         deck.moving = moving;
-        DeckClipBinding.Bind(deck.transform);
         spawn.position = deck.transform.position + Vector3.down * 1.4f;
 
         foreach (Transform marker in moving)
@@ -50,6 +49,7 @@ public static partial class DeckAudioBuilder
             }
         }
         if (deck.openEnd <= 0 && deck.upperEnd <= 0) throw new System.Exception("No route markers");
+        DeckClipBinding.Bind(deck.transform, deck.suspendedOpen);
         UdonSharpEditorUtility.CopyProxyToUdon(deck);
         if (!EditorSceneManager.SaveScene(scene, Folder + route + ".unity", true))
             throw new System.Exception("Could not save preview");

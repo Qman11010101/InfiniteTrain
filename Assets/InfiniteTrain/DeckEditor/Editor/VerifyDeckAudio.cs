@@ -34,6 +34,8 @@ public static partial class DeckAudioBuilder
             }
             else
             {
+                Require(deck.open.clip.name == (route == "StOahRideTest" ? "OpenHanging" : "Open"));
+                Require(deck.open.clip.channels == 2);
                 Require(deck.open.volume > .99f && deck.distant.volume < .01f);
                 Require((route == "StOahRideTest" ? deck.roof : deck.floor).volume > .99f);
             }

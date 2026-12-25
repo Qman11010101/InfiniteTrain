@@ -18,12 +18,13 @@ public sealed class DeckClipBinding : IProcessSceneWithReport
         }
     }
 
-    internal static void Bind(Transform deck)
+    internal static void Bind(Transform deck, bool suspendedOpen = false)
     {
         foreach (var source in deck.GetComponentsInChildren<AudioSource>(true))
         {
             if (source.clip) continue;
-            string path = "Assets/DeckAudioLocal/" + source.name + ".wav";
+            string clip = suspendedOpen && source.name == "Open" ? "OpenHanging" : source.name;
+            string path = "Assets/DeckAudioLocal/" + clip + ".wav";
             source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             if (!source.clip) Debug.LogWarning("Missing local deck audio: " + path);
         }

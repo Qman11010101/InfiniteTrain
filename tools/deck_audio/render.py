@@ -11,6 +11,9 @@ OUT = Path("Assets/DeckAudioLocal")
 OUT.mkdir(parents=True, exist_ok=True)
 SR = 48000
 FILES = {
+    "039": "Sound Spark LLC – Industrial Drones and Ambiences/Industrial_Ambient_Spaces_04.wav",
+    "043": "Sound Spark LLC – Industrial Drones and Ambiences/Industrial_Drones_15.wav",
+    "004": "344 Audio - Low Frequency Elements/Alien Spaceship Filtered, Rumble.wav",
     "023": "Airborne Sound - Vehicles Passenger Trains 1/Train,Diesel,Passenger,Ride POV,First Class,Decelerate,Stop,Distant Brake Squeals.wav",
     "029": "Articulated Sounds - 100 Fans, HVAC, & Mechanical Drones/FAN Outdoor AC Unit, Constant Blow Drone Noise, LOOP.wav",
     "010": "BlueZone - Dark Mesa Industrial Ambiences and SFX/Bluezone_BC0239_background_industrial_ambience_027.wav",
@@ -70,6 +73,23 @@ def reflection(src, taps, decay, seed):
     return np.fft.irfft(np.fft.rfft(src)*np.fft.rfft(band(h, 170, 2100), len(src)))
 
 
+def render_abyss():
+    room = loop("016", 2, 31, 5, 80, 650)
+    hall = loop("039", 3, 31, 7, 140, 1800)
+    ceiling = loop("043", 3, 31, 7, 140, 1150)
+    depth = loop("004", 30, 31, 7, 42, 150)
+    # Keep the bass centred so the distant machinery survives a mono downmix.
+    low = level(depth.mean(axis=1, keepdims=True), -9)
+    wide = level(hall + .65 * (hall - hall.mean(axis=1, keepdims=True)), 0)
+    save("Open", wide + level(room, -6) + low, -7)
+    save("OpenHanging", level(ceiling, -3) + level(room, -2)
+         + np.roll(wide, 9 * SR, axis=0) * .5 + low * 1.5, -7)
+
+
+render_abyss()
+if "--abyss-only" in sys.argv[2:]:
+    sys.exit(0)
+
 save("Body", loop("023", 2, 29, 3, 35, 2400), 0)
 save("Hum", loop("029", 4, 37, 3, 95, 850), -19)
 rail = loop("062", 30, 20, 1, 105, 1800)
@@ -87,8 +107,6 @@ save("Walls", np.column_stack([
     reflection(src, [(28,1),(48,.54),(78,.32)], 1.15, 13)]), -5)
 save("Distant", np.column_stack([
     reflection(rail, [(160,.4)], 3, 14), reflection(rail, [(192,.4)], 3, 15)]), -15)
-room = loop("016", 2, 31, 4, 85, 1350)
-save("Open", room*1.9 - room.mean(axis=1, keepdims=True)*.9, -13)
 save("Lower", loop("028", 35, 33, 4, 60, 850), -14)
 save("Upper", loop("019", 45, 35, 4, 65, 950), -14)
 hit = band(read("015", 0, 1), 80, 2100).mean(axis=1)
