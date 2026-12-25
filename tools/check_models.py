@@ -16,6 +16,8 @@ GRIPS = [((0, *sorted((side * x0, side * x1))), (1, y0, y1)) for side in (-1, 1)
 SHOE = ((0, -1.70, -1.40), (1, 6.75, 7.55))
 # The hung rail laid over the last three ST modules, so it is 150 m long.
 HUNG_RAIL = "st_hung_rail_150m"
+# Signs hung over a module; they do not fill its length.
+SIGN = "st_floor_ends_"
 # The hazard stripe on the ST kerb ends on purpose where MT begins.
 STRIPE_END = {(-6.58, 0.6), (-6.58, 0.74)}
 AREAS = {"oa": "oa_50m_standard", "oah": "oah_50m_standard", "mt": "mt_50m_standard", "mth": "mth_50m_standard"}
@@ -101,7 +103,7 @@ def check_model(name, m, materials):
     zs = [p[2] for p in m["v"]]
     # OA pylons overlap the neighbouring module by about 0.2 m on purpose.
     half = 75 if name == HUNG_RAIL else 25
-    if not (-half - .25 <= min(zs) <= -half + .02 and half - .02 <= max(zs) <= half + .25):
+    if not name.startswith(SIGN) and not (-half - .25 <= min(zs) <= -half + .02 and half - .02 <= max(zs) <= half + .25):
         problems.append(f"Z range {min(zs):.2f}..{max(zs):.2f}, expected -{half}..{half}")
     flipped = mirrored = 0
     hits, grip_hits = set(), set()

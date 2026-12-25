@@ -277,3 +277,11 @@ Kd 0.35 0.34 0.33
 
 newmtl Mat_FarLight_Wall
 Kd 1 0.1 0.05
+
+newmtl Mat_Signage_Gate_Emissive
+Kd 1.00 1.00 1.00
+Ke 0.60 0.60 0.60
+map_Kd tex_signage_gate.png
+map_Ke tex_signage_gate.png
+d 1.0
+illum 1
