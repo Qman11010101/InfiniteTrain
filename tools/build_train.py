@@ -51,8 +51,9 @@ class Model:
     def __init__(self):
         self.objects = {}
 
-    def solid(self, faces, obj):
-        """Add one convex solid: [(material, [(x, y, s), ...]), ...]. Faces are turned outward here."""
+    def solid(self, faces, obj, hide=()):
+        """Add one convex solid: [(material, [(x, y, s), ...]), ...]. Faces are turned outward here.
+        hide lists the outward directions (x, y, s) of faces to leave out because another part covers them."""
         faces = [(m, [(-x, y, 15 - s) for x, y, s in pts]) for m, pts in faces]
         every = [p for _, pts in faces for p in pts]
         centre = tuple(sum(c) / len(every) for c in zip(*every))
@@ -64,9 +65,11 @@ class Model:
             assert all(abs(dot(n, sub(p, pts[0]))) < 1e-4 for p in pts), f"bent face {pts}"
             if dot(n, sub(pts[0], centre)) < 0:
                 pts, n = pts[::-1], tuple(-c for c in n)
+            if any(dot(n, (-x, y, -z)) > .999 for x, y, z in hide):
+                continue
             self.objects.setdefault(obj, []).append((mat, pts, n))
 
-    def prism(self, poly, s0, s1, mat, inner=None, obj="Body"):
+    def prism(self, poly, s0, s1, mat, inner=None, obj="Body", hide=()):
         """Extrude an (x, y) polygon along s. s0 may be a function of y. inner = {edge index: material}."""
         f0 = s0 if callable(s0) else lambda y: s0
         f1 = s1 if callable(s1) else lambda y: s1
@@ -74,10 +77,10 @@ class Model:
         b = [(x, y, f1(y)) for x, y in poly]
         n = len(poly)
         sides = [((inner or {}).get(i, mat), [a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]]) for i in range(n)]
-        self.solid([(mat, a), (mat, b)] + sides, obj)
+        self.solid([(mat, a), (mat, b)] + sides, obj, hide)
 
-    def box(self, x0, x1, y0, y1, s0, s1, mat, inner=None, obj="Body"):
-        self.prism([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], s0, s1, mat, inner, obj)
+    def box(self, x0, x1, y0, y1, s0, s1, mat, inner=None, obj="Body", hide=()):
+        self.prism([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], s0, s1, mat, inner, obj, hide)
 
     def pair(self, poly, s0, s1, mat, inner=None, obj="Body"):
         """The prism and its mirror image."""
@@ -133,10 +136,10 @@ class Model:
         self.solid([(METAL, a), (METAL, b)]
                    + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(16)], "Body")
 
-    def roller(self, x0, x1, y, s, r):
-        ring = [(y + r * math.cos(i * math.pi / 5), s + r * math.sin(i * math.pi / 5)) for i in range(10)]
+    def roller(self, x0, x1, y, s, r, sides=10, hide=()):
+        ring = [(y + r * math.cos(i * 2 * math.pi / sides), s + r * math.sin(i * 2 * math.pi / sides)) for i in range(sides)]
         a, b = [(x0, *p) for p in ring], [(x1, *p) for p in ring]
-        self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(10)], "Body")
+        self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(sides)], "Body", hide)
 
     def side_walls(self, y0, y1, s0, s1, holes=(), nose=None):
         """Both side walls, cut into a grid around the holes (s0, s1, y0, y1)."""
@@ -198,18 +201,29 @@ def running_gear(m, bogies, grips):
 
 
 def roof_grip(m, s0, s1):
-    """Fixed grip, 2 m long, on both sides of the roof: nothing on it moves but the wheels. The flange of the hung rail
-    (0.80 m wide, Y 7.25..7.39) slides in from the front, and the wheels come to rest on it from above."""
-    m.boxes(1.81, 2.89, 6.79, 6.9, s0, s1, FRAME)
+    """Fixed grip, 2 m long, on both sides of the roof: nothing on it moves but the wheels. The lower flange of the hung
+    rail (0.80 m wide, Y 7.25..7.39) slides in from the front, and three pairs of wheels come to rest on it from above."""
+    m.boxes(1.81, 2.97, 6.79, 6.9, s0, s1, FRAME)
     for rail in (-2.35, 2.35):
         for side in (-1, 1):
             across = lambda a, b: sorted((rail + side * a, rail + side * b))
-            m.box(*across(.2, .54), 6.9, 7.05, s0, s1, HAZARD)
-            for i in range(4):
-                s, y = s0 + .25 + .5 * i, 7.54
-                m.box(*across(.46, .54), 7.05, 7.62, s - .12, s + .12, FRAME)
-                m.box(*across(.34, .46), y - .035, y + .035, s - .035, s + .035, METAL)
-                m.roller(*across(.18, .34), y, s, .11)
+            down, inward, outward = (0, -1, 0), (-side, 0, 0), (side, 0, 0)
+            m.box(*across(.2, .62), 6.9, 7.05, s0, s1, HAZARD, hide=[down])
+            m.box(*across(.46, .62), 7.05, 7.22, s0, s1, FRAME, hide=[down])
+            for i in range(-1, 2):
+                s, y = (s0 + s1) / 2 + .68 * i, 7.63
+                m.box(*across(.46, .62), 7.22, 7.84, s - .17, s + .17, FRAME, hide=[down])
+                m.roller(*across(.17, .37), y, s, .2)
+                m.box(*across(.37, .46), y - .06, y + .06, s - .06, s + .06, METAL, hide=[inward, outward])
+                m.roller(*across(.62, .67), y, s, .11, 6, hide=[inward])
+
+
+def pickup_shoe(m, s):
+    """Fixed arm that touches the underside of the power rail in OAH and MTH (x = 1.55, on the right)."""
+    x = 1.55
+    m.box(x - .13, x + .13, 6.79, 6.9, s - .5, s + .5, FRAME)
+    m.beam((x, 6.88, s + .3), (x, 7.54, s - .3), .12, FRAME)
+    m.box(x - .07, x + .07, 7.52, 7.6, s - .75, s + .15, METAL)
 
 
 def end_plate(m, s0, s1):
@@ -276,6 +290,7 @@ def car1():
     m.box(-.8, .8, 3.9, 5.4, MACHINE, MACHINE + .1, PAINT)
     m.boxes(.8, .9, 1.5, 5.4, MACHINE + .1, 29.75, PAINT)
     running_gear(m, [(3.8, 6.2), (13.8, 16.2), (23.8, 26.2)], [(2, 4), (26, 28)])
+    pickup_shoe(m, 7)
     m.write("train_car1")
 
 

@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Rail_Polished
+    second: {fileID: 2100000, guid: f4c4245930f23be44a52471fff2d6559, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Rails_Steel
     second: {fileID: 2100000, guid: b1ce6c8f769b7d24b966e8d4ad342c5f, type: 2}
   - first:

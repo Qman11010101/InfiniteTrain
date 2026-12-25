@@ -7,8 +7,13 @@ MODELS = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / "Models/TrackModul
 TEXTURES = ASSETS / "Textures"
 # Space the train sweeps through: |x| < 4 m, from above the rails to below the roof gear.
 TRAIN = ((0, -3.98, 3.98), (1, 0.35, 6.75))
-# Space the fixed grips on the roof sweep through, on both sides. Only the hung rail itself may be in it.
-GRIPS = [((0, *side), (1, 6.75, 7.68)) for side in ((-2.95, -1.75), (1.75, 2.95))]
+# Space the fixed grips on the roof sweep through, on both sides: the wheels run between the web and the arms, and the
+# base passes under the lower flange. Only the hung rail itself (Y 7.25..9.50, web X 2.25..2.45) stands in the middle.
+GRIPS = [((0, *sorted((side * x0, side * x1))), (1, y0, y1)) for side in (-1, 1)
+         for x0, x1, y0, y1 in ((1.70, 3.05, 6.75, 7.22), (1.70, 1.92, 7.22, 7.87), (2.78, 3.05, 7.22, 7.87),
+                                (1.92, 2.22, 7.41, 7.87), (2.48, 2.78, 7.41, 7.87))]
+# The pickup shoe on car 1 passes under the power rail (Unity x = +1.55, so -1.55 in the files).
+SHOE = ((0, -1.70, -1.40), (1, 6.75, 7.55))
 # The hung rail laid over the last three ST modules, so it is 150 m long.
 HUNG_RAIL = "st_hung_rail_150m"
 AREAS = {"oa": "oa_50m_standard", "oah": "oah_50m_standard", "mt": "mt_50m_standard", "mth": "mth_50m_standard"}
@@ -94,7 +99,7 @@ def check_model(name, m, materials):
                 mirrored += 1
         if enters(pts, TRAIN):
             hits.add(mat)
-        if mat != "Mat_Rails_Steel" and any(enters(pts, box) for box in GRIPS):
+        if any(enters(pts, box) for box in [*GRIPS, SHOE]):
             grip_hits.add(mat)
     if flipped:
         problems.append(f"{flipped} faces wound against their normals")
@@ -103,7 +108,7 @@ def check_model(name, m, materials):
     if hits:
         problems.append(f"enters the train's space: {sorted(hits)}")
     if grip_hits:
-        problems.append(f"enters the roof grips' space: {sorted(grip_hits)}")
+        problems.append(f"enters the space of the roof grips or the pickup shoe: {sorted(grip_hits)}")
     return [f"{name}: {p}" for p in problems]
 
 
@@ -160,15 +165,15 @@ def flickering(m, gap=0.008):
 
 
 def check_train(name, m, materials):
-    """The cars must stay inside the space that TRAIN keeps clear, apart from wheels and roof grips."""
+    """The cars must stay inside the space that TRAIN keeps clear, apart from wheels, roof grips and the pickup shoe."""
     problems = []
     undefined = {mat for mat, _ in m["f"]} - materials
     if undefined:
         problems.append(f"undefined materials {sorted(map(str, undefined))}")
-    if any(abs(x) > 4.001 or not -0.001 <= y <= 7.66 for x, y, _ in m["v"]):
-        problems.append("leaves the 8 m x 7.66 m envelope")
-    if any((y < 0.35 and abs(x) > 1.5) or (y > 6.81 and not 1.79 <= abs(x) <= 2.91) for x, y, _ in m["v"]):
-        problems.append("parts other than wheels or roof grips reach the track")
+    if any(abs(x) > 4.001 or not -0.001 <= y <= 7.85 for x, y, _ in m["v"]):
+        problems.append("leaves the 8 m x 7.85 m envelope")
+    if any((y < 0.35 and abs(x) > 1.5) or (y > 6.81 and not (1.67 <= abs(x) <= 3.03 or -1.69 <= x <= -1.41)) for x, y, _ in m["v"]):
+        problems.append("parts other than wheels, roof grips or the pickup shoe reach the track")
     if any(sum(a * b for a, b in zip(cross(*[m["v"][c[0]] for c in f[:3]]), m["vn"][f[0][2]])) < 0 for _, f in m["f"]):
         problems.append("faces wound against their normals")
     if overlaps := flickering(m):
