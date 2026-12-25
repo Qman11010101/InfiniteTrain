@@ -69,6 +69,14 @@ map_Kd tex_signage_atlas.png
 d 1.0
 illum 2
 
+newmtl Mat_Signage_Gate
+Kd 1.00 1.00 1.00
+Ks 0.35 0.35 0.35
+Ns 70.0
+map_Kd tex_signage_gate.png
+d 1.0
+illum 2
+
 newmtl Mat_Signage_Emissive
 Kd 1.00 1.00 1.00
 Ke 0.35 0.55 0.45
