@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Concrete_RoughWall
     second: {fileID: 2100000, guid: 53e32669e55aa6049a09a562075894a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Concrete
+    second: {fileID: 2100000, guid: 694291a0658824140b3c5460cf4454de, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

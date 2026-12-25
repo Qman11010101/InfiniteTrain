@@ -37,6 +37,26 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_OA_Concrete
+    second: {fileID: 2100000, guid: 694291a0658824140b3c5460cf4454de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Floor
+    second: {fileID: 2100000, guid: c14893257abe79c4ab7db67444329de2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Grime
+    second: {fileID: 2100000, guid: c4dba3c09e749264cb1f443906564174, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Steel
+    second: {fileID: 2100000, guid: beb38b99765140443b24afe52072f9c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Rail_Polished
     second: {fileID: 2100000, guid: f4c4245930f23be44a52471fff2d6559, type: 2}
   - first:

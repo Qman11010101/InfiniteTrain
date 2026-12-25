@@ -32,6 +32,26 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Leak_Decal
+    second: {fileID: 2100000, guid: e7d1350b1de44fc48a42ca991216c57b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Concrete
+    second: {fileID: 2100000, guid: 694291a0658824140b3c5460cf4454de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Grime
+    second: {fileID: 2100000, guid: c4dba3c09e749264cb1f443906564174, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Steel
+    second: {fileID: 2100000, guid: beb38b99765140443b24afe52072f9c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Painted_Metal
     second: {fileID: 2100000, guid: b8470f3644ff6ce4fbf0c6905224e140, type: 2}
   - first:

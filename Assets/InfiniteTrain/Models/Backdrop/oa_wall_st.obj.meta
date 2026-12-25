@@ -17,6 +17,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_OA_Concrete
+    second: {fileID: 2100000, guid: 694291a0658824140b3c5460cf4454de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_OA_Steel
+    second: {fileID: 2100000, guid: beb38b99765140443b24afe52072f9c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Rusted_Iron
     second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
   materials:
