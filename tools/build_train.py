@@ -20,6 +20,7 @@ WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
 COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
 DECK = 15.0  # car 3: the coach ends and the open deck starts
+FLOOR, WALL_TOP, CEILING = 1.5, 4.6, 5.4
 MACHINE = 25.0  # car 1: the machine room starts; everything ahead of it is one open space
 
 
@@ -58,6 +59,8 @@ class Model:
         every = [p for _, pts in faces for p in pts]
         centre = tuple(sum(c) / len(every) for c in zip(*every))
         for mat, pts in faces:
+            if mat is None:  # another part draws this face
+                continue
             n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[1]))
             length = math.sqrt(dot(n, n))
             assert length > 1e-7, f"degenerate face {pts}"
@@ -141,7 +144,7 @@ class Model:
         a, b = [(x0, *p) for p in ring], [(x1, *p) for p in ring]
         self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(sides)], "Body", hide)
 
-    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None):
+    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL):
         """Both side walls, cut into a grid around the holes (s0, s1, y0, y1)."""
         ss = sorted({s0, s1} | {s for h in holes for s in h[:2]})
         ys = sorted({y0, y1} | {y for h in holes for y in h[2:]} | ({2.6} if nose else set()))
@@ -154,8 +157,26 @@ class Model:
                 following = any(h[0] <= sb < h[1] and h[2] <= ya and yb <= h[3] for h in holes)
                 if start is not None and not cut and (following or sb == s1):
                     front = nose if nose and start == s0 else start
-                    self.pair([(IN, ya), (W, ya), (W, yb), (IN, yb)], front, sb, PAINT, {3: PANEL})
+                    self.pair([(IN, ya), (W, ya), (W, yb), (IN, yb)], front, sb, PAINT, {3: inside if yb > FLOOR else PANEL})
                     start = None
+
+    def lining(self, s0, s1, holes=(), splits=()):
+        """Walls, shoulders and ceiling of cars 1 and 2, as one sheet that shares every edge and shows only what a rider sees.
+        Loose or half hidden pieces each get their own lightmap edge, and the tunnel light outside bleeds in along it."""
+        ss = sorted({s1, *splits} | {s for h in holes for s in h[:2]})
+        ys = sorted({FLOOR, 2.6, WALL_TOP} | {y for h in holes for y in h[2:] if y > FLOOR})
+        profile = [(IN, y) for y in ys] + [(3.35, CEILING), (-3.35, CEILING)] + [(-IN, y) for y in ys[::-1]]
+        for (xa, ya), (xb, yb) in zip(profile, profile[1:]):
+            low, high = sorted((ya, yb))
+            for a, b in zip([None] + ss, ss):
+                if any(h[0] <= (a or 0) and b <= h[1] and h[2] <= low and high <= h[3] for h in holes):
+                    continue
+                at = lambda x, y, s: (-x, y, 15 - (s0(y) if s is None else s))
+                pts = [at(xa, ya, a), at(xb, yb, a), at(xb, yb, b), at(xa, ya, b)]
+                n = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[1])))
+                if dot(n, sub((0, 3, pts[0][2]), pts[0])) < 0:
+                    pts, n = pts[::-1], tuple(-c for c in n)
+                self.objects.setdefault("Body", []).append((PANEL, pts, n))
 
     def write(self, name):
         lines, index = ["mtllib train_shared.mtl"], {}
@@ -234,9 +255,9 @@ def end_plate(m, s0, s1):
 
 
 def solid_roof(m, s0, s1):
-    """Closed shoulders and a 3.9 m ceiling (cars 1 and 2)."""
-    m.pair([(IN, 4.6), (W, 4.6), (2.9, 6.8), (3.35, 5.4)], s0, s1, PAINT, {3: PANEL})
-    m.prism([(-3.35, 5.4), (3.35, 5.4), (2.9, 6.8), (-2.9, 6.8)], s0, s1, PAINT, {0: PANEL})
+    """Closed shoulders over a 3.9 m ceiling (cars 1 and 2); lining() draws the inside."""
+    m.pair([(IN, 4.6), (W, 4.6), (2.9, 6.8), (3.35, 5.4)], s0, s1, PAINT, {3: None})
+    m.prism([(-3.35, 5.4), (3.35, 5.4), (2.9, 6.8), (-2.9, 6.8)], s0, s1, PAINT, {0: None})
 
 
 def side_glass(m, windows, y0, y1):
@@ -251,7 +272,8 @@ def car1():
     door, cab = (1.9, 2.9, .6, 3.7), (3.4, 5.0, 2.6, 3.7)
     vents = [(a, a + 3.2, 2.2, 3.7) for a in (9, 13, 17, 21)]
     m.box(-IN, IN, 1.2, 1.5, .25, 29.75, PANEL)
-    m.side_walls(.6, 4.6, .25, 29.75, [door, cab] + vents, back)
+    m.side_walls(.6, 4.6, .25, 29.75, [door, cab] + vents, back, None)
+    m.lining(back, 29.75, [door, cab], [MACHINE])
     solid_roof(m, back, 29.75)
     end_plate(m, 29.75, 30)
     # Nose
@@ -281,7 +303,7 @@ def car1():
     for y in (.5, .8, 1.1, 1.4):
         m.boxes(3.92, 3.96, y - .02, y + .02, 2.0, 2.8, METAL)
     for a, b, y0, y1 in vents:
-        m.pair([(3.75, y0), (3.8, y0), (3.8, y1), (3.75, y1)], a, b, VOID, {3: PANEL})
+        m.pair([(3.75, y0), (3.8, y0), (3.8, y1), (3.75, y1)], a, b, VOID, {3: None})
         for i in range(6):
             m.boxes(3.82, 3.98, y0 + .08 + i * .25, y0 + .16 + i * .25, a, b, METAL)
     # Driving desk, then a small machine room with a corridor through it
@@ -297,7 +319,8 @@ def car1():
 def car2():
     m = Model()
     m.box(-IN, IN, 1.2, 1.5, .25, 29.75, PANEL)
-    m.side_walls(.6, 4.6, .25, 29.75, [(a, b, 1.95, 4.5) for a, b in WINDOWS])
+    m.side_walls(.6, 4.6, .25, 29.75, [(a, b, 1.95, 4.5) for a, b in WINDOWS], inside=None)
+    m.lining(lambda y: .25, 29.75, [(a, b, 1.95, 4.5) for a, b in WINDOWS])
     solid_roof(m, .25, 29.75)
     end_plate(m, 0, .25)
     end_plate(m, 29.75, 30)
