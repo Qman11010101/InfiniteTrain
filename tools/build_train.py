@@ -133,6 +133,11 @@ class Model:
         self.solid([(METAL, a), (METAL, b)]
                    + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(16)], "Body")
 
+    def roller(self, x0, x1, y, s, r):
+        ring = [(y + r * math.cos(i * math.pi / 5), s + r * math.sin(i * math.pi / 5)) for i in range(10)]
+        a, b = [(x0, *p) for p in ring], [(x1, *p) for p in ring]
+        self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(10)], "Body")
+
     def side_walls(self, y0, y1, s0, s1, holes=(), nose=None):
         """Both side walls, cut into a grid around the holes (s0, s1, y0, y1)."""
         ss = sorted({s0, s1} | {s for h in holes for s in h[:2]})
@@ -180,7 +185,7 @@ class Model:
         print(f"{name}: {tris} tris")
 
 
-def running_gear(m, bogies, clamps):
+def running_gear(m, bogies, grips):
     for s0, s1 in bogies:
         for s in (s0, s1):
             for x in (-1.4, 1.4):
@@ -188,8 +193,23 @@ def running_gear(m, bogies, clamps):
             m.box(-1.33, 1.33, .39, .51, s - .06, s + .06, METAL)
         m.boxes(1.55, 1.8, .4, .75, s0 - .7, s1 + .7, FRAME)
         m.box(-1.8, 1.8, .75, 1.0, (s0 + s1) / 2 - .4, (s0 + s1) / 2 + .4, FRAME)
-    for s0, s1 in clamps:
-        m.boxes(2.15, 2.55, 6.8, 7.24, s0, s1, HAZARD)
+    for s0, s1 in grips:
+        roof_grip(m, s0, s1)
+
+
+def roof_grip(m, s0, s1):
+    """Fixed grip, 2 m long, on both sides of the roof: nothing on it moves but the wheels. The flange of the hung rail
+    (0.80 m wide, Y 7.25..7.39) slides in from the front, and the wheels come to rest on it from above."""
+    m.boxes(1.81, 2.89, 6.79, 6.9, s0, s1, FRAME)
+    for rail in (-2.35, 2.35):
+        for side in (-1, 1):
+            across = lambda a, b: sorted((rail + side * a, rail + side * b))
+            m.box(*across(.2, .54), 6.9, 7.05, s0, s1, HAZARD)
+            for i in range(4):
+                s, y = s0 + .25 + .5 * i, 7.54
+                m.box(*across(.46, .54), 7.05, 7.62, s - .12, s + .12, FRAME)
+                m.box(*across(.34, .46), y - .035, y + .035, s - .035, s + .035, METAL)
+                m.roller(*across(.18, .34), y, s, .11)
 
 
 def end_plate(m, s0, s1):
@@ -278,7 +298,7 @@ def car3():
     m.side_walls(.6, 4.6, .25, end, [(a, b, 1.95, 4.5) for a, b in COACH_WINDOWS])
     side_glass(m, COACH_WINDOWS, 1.95, 4.5)
     end_plate(m, 0, .25)
-    # Glazed shoulders and skylight; the roof strips at x = 1.8..2.9 carry the clamps.
+    # Glazed shoulders and skylight; the roof strips at x = 1.8..2.9 carry the grips.
     m.pair([(IN, 4.6), (W, 4.6), (3.95, 4.7), (3.7, 4.7)], .25, end, PAINT, {3: PANEL})
     m.pair([(3.1, 5.9), (3.1, 6.4), (2.9, 6.8), (3.0, 6.1)], .25, end, PAINT, {3: PANEL})
     m.pair([(1.8, 6.1), (3.0, 6.1), (2.9, 6.8), (1.8, 6.8)], .25, end, PAINT, {0: PANEL})

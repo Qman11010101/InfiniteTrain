@@ -7,6 +7,10 @@ MODELS = Path(sys.argv[1]) if len(sys.argv) > 1 else ASSETS / "Models/TrackModul
 TEXTURES = ASSETS / "Textures"
 # Space the train sweeps through: |x| < 4 m, from above the rails to below the roof gear.
 TRAIN = ((0, -3.98, 3.98), (1, 0.35, 6.75))
+# Space the fixed grips on the roof sweep through, on both sides. Only the hung rail itself may be in it.
+GRIPS = [((0, *side), (1, 6.75, 7.68)) for side in ((-2.95, -1.75), (1.75, 2.95))]
+# The hung rail laid over the last three ST modules, so it is 150 m long.
+HUNG_RAIL = "st_hung_rail_150m"
 AREAS = {"oa": "oa_50m_standard", "oah": "oah_50m_standard", "mt": "mt_50m_standard", "mth": "mth_50m_standard"}
 
 
@@ -34,9 +38,9 @@ def cross(a, b, c):
     return (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
 
 
-def enters_train(points):
-    """Clip the polygon to the train box; anything left is inside it."""
-    for axis, low, high in TRAIN:
+def enters(points, box):
+    """Clip the polygon to the box; anything left is inside it."""
+    for axis, low, high in box:
         for sign, limit in ((1, low), (-1, -high)):
             kept = []
             for a, b in zip(points, points[1:] + points[:1]):
@@ -73,10 +77,11 @@ def check_model(name, m, materials):
         problems.append(f"undefined materials {sorted(map(str, undefined))}")
     zs = [p[2] for p in m["v"]]
     # OA pylons overlap the neighbouring module by about 0.2 m on purpose.
-    if not (-25.25 <= min(zs) <= -24.98 and 24.98 <= max(zs) <= 25.25):
-        problems.append(f"Z range {min(zs):.2f}..{max(zs):.2f}, expected -25..25")
+    half = 75 if name == HUNG_RAIL else 25
+    if not (-half - .25 <= min(zs) <= -half + .02 and half - .02 <= max(zs) <= half + .25):
+        problems.append(f"Z range {min(zs):.2f}..{max(zs):.2f}, expected -{half}..{half}")
     flipped = mirrored = 0
-    hits = set()
+    hits, grip_hits = set(), set()
     for mat, corners in m["f"]:
         pts = [m["v"][c[0]] for c in corners]
         # Files without normals are fine (Unity computes them), but their winding can't be checked here.
@@ -87,14 +92,18 @@ def check_model(name, m, materials):
             a, b, c = (m["vt"][k[1]] for k in corners[:3])
             if (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) < -1e-9:
                 mirrored += 1
-        if enters_train(pts):
+        if enters(pts, TRAIN):
             hits.add(mat)
+        if mat != "Mat_Rails_Steel" and any(enters(pts, box) for box in GRIPS):
+            grip_hits.add(mat)
     if flipped:
         problems.append(f"{flipped} faces wound against their normals")
     if mirrored:
         problems.append(f"{mirrored} mirrored sign faces")
     if hits:
         problems.append(f"enters the train's space: {sorted(hits)}")
+    if grip_hits:
+        problems.append(f"enters the roof grips' space: {sorted(grip_hits)}")
     return [f"{name}: {p}" for p in problems]
 
 
@@ -151,15 +160,15 @@ def flickering(m, gap=0.008):
 
 
 def check_train(name, m, materials):
-    """The cars must stay inside the space that enters_train() keeps clear, apart from wheels and roof clamps."""
+    """The cars must stay inside the space that TRAIN keeps clear, apart from wheels and roof grips."""
     problems = []
     undefined = {mat for mat, _ in m["f"]} - materials
     if undefined:
         problems.append(f"undefined materials {sorted(map(str, undefined))}")
-    if any(abs(x) > 4.001 or not -0.001 <= y <= 7.25 for x, y, _ in m["v"]):
-        problems.append("leaves the 8 m x 7.25 m envelope")
-    if any((y < 0.35 and abs(x) > 1.5) or (y > 6.81 and abs(x) > 2.56) for x, y, _ in m["v"]):
-        problems.append("parts other than wheels or roof clamps reach the track")
+    if any(abs(x) > 4.001 or not -0.001 <= y <= 7.66 for x, y, _ in m["v"]):
+        problems.append("leaves the 8 m x 7.66 m envelope")
+    if any((y < 0.35 and abs(x) > 1.5) or (y > 6.81 and not 1.79 <= abs(x) <= 2.91) for x, y, _ in m["v"]):
+        problems.append("parts other than wheels or roof grips reach the track")
     if any(sum(a * b for a, b in zip(cross(*[m["v"][c[0]] for c in f[:3]]), m["vn"][f[0][2]])) < 0 for _, f in m["f"]):
         problems.append("faces wound against their normals")
     if overlaps := flickering(m):
@@ -196,11 +205,17 @@ def main():
         problems += found
     for name, m in models.items():
         problems += check_model(name, m, materials[m["mtl"]])
+    hung_end = {p for p in end_profile(models[HUNG_RAIL], 75) if abs(p[0]) < 4} if HUNG_RAIL in models else set()
     for front, back in seams():
         missing = [n for n in (front, back) if n not in models]
         if missing:
             problems.append(f"seam {front} -> {back}: missing {missing}")
-        elif gap := end_profile(models[front], 25) ^ end_profile(models[back], -25):
+            continue
+        ends = [end_profile(models[front], 25), end_profile(models[back], -25)]
+        for i, other in ((0, back), (1, front)):  # ST carries the hung rail where it meets OAH or MTH
+            if other in {f"transition_{t}_50m" for t in ("st_to_oah", "st_to_mth", "oah_to_st", "mth_to_st")} and (front, back)[i].startswith("st_"):
+                ends[i] |= hung_end
+        if gap := ends[0] ^ ends[1]:
             problems.append(f"seam {front} -> {back}: {len(gap)} unmatched points, e.g. {sorted(gap)[:3]}")
     train = {p.stem: load(p) for p in sorted((ASSETS / "Models/Train").glob("*.obj"))}
     if train:
