@@ -27,8 +27,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Hazard_Stripes
+    second: {fileID: 2100000, guid: ef9580759649b3e48aa902ac5befcbd1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Painted_Metal
+    second: {fileID: 2100000, guid: b8470f3644ff6ce4fbf0c6905224e140, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Rusted_Iron
     second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Smooth_Metal
+    second: {fileID: 2100000, guid: 2b10ea0985bc95349b9c555fbd163caf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Tread_Plate
+    second: {fileID: 2100000, guid: 70d7eeb6504cfe242a673c20d9dcd956, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
