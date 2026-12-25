@@ -104,30 +104,12 @@ class Model:
         a, b = ends
         self.solid([(mat, a), (mat, b)] + [(mat, [a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]]) for i in range(4)], obj)
 
-    def h_beam(self, p, q, depth, width, mat, obj="Body", plate=.025):
-        """Rolled steel section: two flanges joined by a web."""
-        for side in (-1, 1):
-            self.beam(p, q, plate, mat, obj, width, side * (depth - plate) / 2)
-        self.beam(p, q, depth - 2 * plate, mat, obj, plate)
-
     def tube(self, p, q, r, mat, obj="Detail", sides=8):
         """Round bar between two points."""
         u, v = bar_axes(p, q)
         a, b = [[tuple(e[i] + r * (math.cos(k * 2 * math.pi / sides) * u[i] + math.sin(k * 2 * math.pi / sides) * v[i])
                        for i in range(3)) for k in range(sides)] for e in (p, q)]
         self.solid([(mat, a), (mat, b)] + [(mat, [a[k - 1], a[k], b[k], b[k - 1]]) for k in range(sides)], obj)
-
-    def gusset(self, c, along, up, outline, x_off, thick, mat, bolts=(), obj="Detail"):
-        """Flat plate with (along, up) outline points around c, on the side of the bar that faces the middle of the car, with bolts."""
-        n = unit(cross(along, up))
-        n = n if n[0] * c[0] < 0 else tuple(-k for k in n)
-        at = lambda a, b, d: tuple(c[i] + a * along[i] + b * up[i] + d * n[i] for i in range(3))
-        inner = [at(a, b, x_off) for a, b in outline]
-        outer = [at(a, b, x_off + thick) for a, b in outline]
-        self.solid([(mat, inner), (mat, outer)]
-                   + [(mat, [inner[i - 1], inner[i], outer[i], outer[i - 1]]) for i in range(len(outline))], obj)
-        for a, b in bolts:
-            self.tube(at(a, b, x_off + thick - .002), at(a, b, x_off + thick + .018), .02, METAL, obj, 6)
 
     def disc(self, x, y, r, s0, s1, mat):
         self.prism([(x + r * math.cos(i * math.pi / 6), y + r * math.sin(i * math.pi / 6)) for i in range(12)],
@@ -447,37 +429,100 @@ def coach_fittings(m):
     m.boxes(1.1, 3.6, 1.93, 1.97, 14.71, 14.8, METAL, **d)
 
 
+def hull(points):
+    """Convex outline around 2D points."""
+    points = sorted(set(points))
+    half = []
+    for run in (points, points[::-1]):
+        line = []
+        for p in run:
+            while len(line) > 1 and ((line[-1][0] - line[-2][0]) * (p[1] - line[-2][1])
+                                     - (line[-1][1] - line[-2][1]) * (p[0] - line[-2][0])) < 1e-6:
+                line.pop()
+            line.append(p)
+        half += line[:-1]
+    return half
+
+
 def deck_steel(m):
-    """The diagonal steel that hangs the deck from the coach roof: H sections, bolted plates and feet."""
-    chord = lambda s: (2.7 + 1.0 * (s - DECK) / 14.7, 6.6 - 5.1 * (s - DECK) / 14.7, s)
-    foot = lambda s: (3.7, 1.5, s)
-    posts = (18.7, 22.4)
+    """The trusses that hang the deck from the coach roof. Each one lies in a single leaning plane, so points are
+    (s, b): b runs up the plane from the deck edge. Every bar is equally wide, stops short of its neighbours, and is
+    held between two bolted plates; at the deck those plates stand on a base plate."""
+    lean = math.hypot(1, 5.1)
+    cx, cy = 1 / lean, 5.1 / lean
+    height = lambda y: (y - FLOOR) / cy
+    half, plate, base = .12, .016, 1.54  # half width of the bars, joint plate, top of the base plates
+    root, heel = (DECK, height(6.6)), (29.2, 0)
+    on_chord = lambda s: (s, root[1] * (heel[0] - s) / (heel[0] - root[0]))
+    feet = [(18.7, 0), (22.4, 0)]
+    heads = [on_chord(s) for s, _ in feet]
+    CHORD, POST, TIE = .16, .11, .08  # half depths
+
+    def toward(p, q):
+        d = math.dist(p, q)
+        return (q[0] - p[0]) / d, (q[1] - p[1]) / d
+
+    def strip(p, d, t0, t1, h):
+        """Rectangle along direction d from p, t0..t1 long and 2h deep."""
+        return [(p[0] + t * d[0] - k * d[1], p[1] + t * d[1] + k * d[0]) for t, k in ((t0, -h), (t1, -h), (t1, h), (t0, h))]
+
     for sign in (1, -1):
-        side = lambda p: (sign * p[0], p[1], p[2])
-        top, end = side(chord(DECK)), side(chord(29.7))
-        along = unit(sub(end, top))
-        up, _ = bar_axes(top, end)
-        up = up if up[1] > 0 else tuple(-c for c in up)
-        m.h_beam(top, end, .32, .24, FRAME)
-        for s in posts:
-            m.h_beam(side(foot(s)), side(chord(s)), .2, .16, FRAME, plate=.02)
-            bolts = [(a, b) for a in (-.3, -.1, .1, .3) for b in (-.1, .1)] + [(-.07, -.32), (.07, -.32)]
-            m.gusset(side(chord(s)), along, up, [(-.4, .15), (.4, .15), (.4, -.17), (.16, -.42), (-.16, -.42), (-.4, -.17)],
-                     .122, .016, FRAME, bolts)
-            x = side(foot(s))[0]
-            m.box(x - .14, x + .14, 1.49, 1.525, s - .2, s + .2, FRAME, obj="Detail")
-            for dx in (-.1, .1):
-                for ds in (-.15, .15):
-                    m.tube((x + dx, 1.52, s + ds), (x + dx, 1.55, s + ds), .018, METAL, sides=6)
-        m.tube(top, side(foot(posts[0])), .06, FRAME, "Body")
-        m.tube(side(chord(posts[0])), side(foot(posts[1])), .06, FRAME, "Body")
-        # Plate on the coach end wall, and the shoe where the steel meets the end of the deck
-        m.box(*sorted((sign * 2.42, sign * 2.96)), 6.24, 6.78, DECK - .01, DECK + .04, FRAME, obj="Detail")
-        for x in (2.48, 2.9):
-            for y in (6.31, 6.51, 6.71):
-                m.tube((sign * x, y, DECK + .03), (sign * x, y, DECK + .065), .022, METAL, sides=6)
-        m.gusset(side(chord(29.2)), along, up, [(-.45, .15), (.45, .15), (.45, -.02), (.0, -.17), (-.45, -.17)],
-                 .122, .016, FRAME, [(a, b) for a in (-.35, -.15, .05) for b in (-.09, .09)])
+        at = lambda p, n: (sign * (3.7 - p[1] * cx + n * cy), FLOOR + p[1] * cy + n * cx, p[0])
+
+        def slab(outline, n0, n1, obj="Body"):
+            a, b = [at(p, n0) for p in outline], [at(p, n1) for p in outline]
+            m.solid([(FRAME, a), (FRAME, b)] + [(FRAME, [a[i - 1], a[i], b[i], b[i - 1]]) for i in range(len(a))], obj)
+
+        def bar(p, q, h, t0, t1):
+            """H section from t0 past p to t1 before q, with its flanges on the two faces of the truss."""
+            d, end = toward(p, q), math.dist(p, q) - t1
+            for n in (-half, half - .025):
+                slab(strip(p, d, t0, end, h), n, n + .025)
+            slab(strip(p, d, t0 + .004, end - .004, .012), -half + .025, half - .025)
+
+        def joint(members, extra=()):
+            """Plates on both faces around the ends of the members (point, direction, t0, t1, half depth)."""
+            outline = hull([p for k in members for p in strip(*k)] + list(extra))
+            for face in (-1, 1):
+                slab(outline, *sorted((face * half, face * (half + plate))), "Detail")
+                for p, d, t0, t1, h in members:
+                    for t in ([t1 - .07, t1 - .21] if t0 >= 0 else [t0 + .07, t0 + .23, t1 - .23, t1 - .07]):
+                        for k in (-h + .045, h - .045):
+                            c = (p[0] + t * d[0] - k * d[1], p[1] + t * d[1] + k * d[0])
+                            m.tube(at(c, face * (half + plate - .002)), at(c, face * (half + plate + .018)), .02, METAL, sides=6)
+
+        def base_plate(s0, s1, bolts):
+            m.box(*sorted((sign * 3.53, sign * 3.855)), 1.495, base, s0, s1, FRAME, obj="Detail")
+            for s in bolts:
+                m.tube((sign * 3.5525, base - .002, s), (sign * 3.5525, base + .022, s), .016, METAL, sides=6)
+
+        down = toward(root, heel)
+        up = (0, 1)
+        ties = [(root, feet[0]), (heads[0], feet[1])]
+        bar(root, heel, CHORD, .06, .72)
+        for foot, head in zip(feet, heads):
+            bar(foot, head, POST, .02, .25)
+        bar(*ties[0], TIE, .5, .36)
+        bar(*ties[1], TIE, .62, .36)
+        stand = height(base) - .02  # the plates sink a little into the base plate
+        joint([(root, down, .06, .85, CHORD), (root, toward(*ties[0]), .5, .8, TIE)], [(DECK + .03, root[1] - .3)])
+        joint([(heads[0], down, -.42, .5, CHORD), (heads[0], (0, -1), .25, .55, POST), (heads[0], toward(*ties[1]), .62, .92, TIE)])
+        joint([(heads[1], down, -.42, .42, CHORD), (heads[1], (0, -1), .25, .55, POST)])
+        for foot, tie in zip(feet, ties):
+            s = foot[0]
+            joint([(foot, up, .1, .5, POST), (foot, toward(*tie[::-1]), .36, .68, TIE)], [(s - .42, stand), (s + .2, stand)])
+            base_plate(s - .5, s + .28, (s - .43, s - .15, s + .21))
+        # The main bar stops above the deck; the plates carry on to a long base plate, closed by a stiffener at the end
+        back = tuple(-c for c in down)
+        joint([(heel, back, .72, 1.4, CHORD)], [(28.1, stand), (29.42, stand), (29.42, .16)])
+        slab([(29.36, stand), (29.385, stand), (29.385, .15), (29.36, .15)], -half, half, "Detail")
+        slab([(28.72, stand), (28.745, stand), (28.745, .1), (28.72, .1)], -half, half, "Detail")
+        base_plate(28.0, 29.54, (28.07, 28.42, 28.77, 29.12, 29.47))
+        # Plate on the coach end wall, behind the first joint
+        m.box(*sorted((sign * 2.44, sign * 2.98)), 6.24, 6.79, DECK - .01, DECK + .035, FRAME, obj="Detail")
+        for x in (2.49, 2.93):
+            for y in (6.29, 6.51, 6.74):
+                m.tube((sign * x, y, DECK + .03), (sign * x, y, DECK + .055), .022, METAL, sides=6)
 
 
 def deck_fittings(m):
