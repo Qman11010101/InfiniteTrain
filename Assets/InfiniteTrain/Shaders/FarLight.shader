@@ -69,8 +69,11 @@ Shader "InfiniteTrain/Far Light"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                float r = saturate(1 - length(i.at));
-                return fixed4(_Color.rgb, i.glow * smoothstep(0, 0.7, r));
+                float r = length(i.at);
+                // One lamp seen through fog: a small, nearly white-hot core that bleeds into a faint red halo.
+                float core = smoothstep(0.24, 0.10, r);
+                float halo = 0.75 * exp(-5 * r) * saturate(1 - r);
+                return fixed4(lerp(_Color.rgb, fixed3(1, 0.55, 0.42), core * core), i.glow * saturate(core + halo));
             }
             ENDCG
         }

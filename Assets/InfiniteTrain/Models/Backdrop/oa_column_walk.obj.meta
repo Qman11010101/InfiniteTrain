@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Signage_Gate
+    second: {fileID: 2100000, guid: 8cf907fbbb31afe49af7559347446199, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Tread_Plate
     second: {fileID: 2100000, guid: 70d7eeb6504cfe242a673c20d9dcd956, type: 2}
   materials:

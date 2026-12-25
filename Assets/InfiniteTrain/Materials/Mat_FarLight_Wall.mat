@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Angle: 0.013
-    - _Bias: 2
+    - _Angle: 0.032
+    - _Bias: 15
     - _Falloff: 2500
     - _Limit: 2000
-    - _Size: 7
+    - _Size: 20
     - _Strength: 1
     m_Colors:
     - _Color: {r: 1, g: 0.09999997, b: 0.049999982, a: 1}

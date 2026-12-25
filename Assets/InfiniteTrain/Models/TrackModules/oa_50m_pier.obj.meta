@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Equipment_Atlas
+    second: {fileID: 2100000, guid: dee6b2ba2805f76469df4490ff97c1c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_FarLight_Wall
     second: {fileID: 2100000, guid: 6fee7140e9f54f7488eb66f26860ac20, type: 2}
   - first:

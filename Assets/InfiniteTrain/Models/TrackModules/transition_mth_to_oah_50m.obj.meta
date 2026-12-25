@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Light_Diffuser
+    second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Rail_Polished
     second: {fileID: 2100000, guid: f4c4245930f23be44a52471fff2d6559, type: 2}
   - first:
@@ -54,11 +59,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Rusted_Iron
     second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Light_Diffuser
-    second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

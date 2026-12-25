@@ -27,6 +27,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Emissive_SignalProceed
+    second: {fileID: 2100000, guid: 7e677ea42aa68da41a368bbed6daee5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Equipment_Atlas
+    second: {fileID: 2100000, guid: dee6b2ba2805f76469df4490ff97c1c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_FarLight_Wall
     second: {fileID: 2100000, guid: 6fee7140e9f54f7488eb66f26860ac20, type: 2}
   - first:
@@ -39,6 +49,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Insulator_Ceramic
     second: {fileID: 2100000, guid: 98bbc6e694574b24081f196d02064110, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Lens_AmberOff
+    second: {fileID: 2100000, guid: 209e34eb0125aba498284ab24448030a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Lens_RedOff
+    second: {fileID: 2100000, guid: ba5cff0b0f468114bab95086ace88cd9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -84,6 +104,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Rusted_Iron
     second: {fileID: 2100000, guid: 0e39947875c43904983aa64eed88d737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Signage_NonEmissive
+    second: {fileID: 2100000, guid: 19932b55631ed21469179b949dbcc8d1, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
