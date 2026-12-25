@@ -40,8 +40,8 @@ newmtl Mat_Smooth_Metal
 Kd 0.95 0.97 1.00
 Ks 0.78 0.78 0.78
 Ns 120.0
-map_Kd tex_rusted_iron_albedo.png
-map_Bump tex_rusted_iron_normal.png
+map_Kd tex_smooth_metal_albedo.png
+map_Bump tex_smooth_metal_normal.png
 d 1.0
 illum 2
 
