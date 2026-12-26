@@ -708,9 +708,9 @@ def deck_steel(m):
                             m.tube(at(c, face * (half + plate - .002)), at(c, face * (half + plate + .018)), .02, METAL, sides=6)
 
         def base_plate(s0, s1, bolts):
-            m.box(*sorted((sign * 3.53, sign * 3.855)), 1.495, base, s0, s1, FRAME, obj="Detail")
-            for s in bolts:
-                m.tube((sign * 3.5525, base - .002, s), (sign * 3.5525, base + .022, s), .016, METAL, sides=6)
+            m.box(*sorted((sign * 3.45, sign * 3.855)), 1.495, base, s0, s1, FRAME, obj="Detail")
+            for s in bolts:  # clear of the joint plates, whose inner face leans over from x = 3.56
+                m.tube((sign * 3.49, base - .002, s), (sign * 3.49, base + .022, s), .016, METAL, sides=6)
 
         down = toward(root, heel)
         up = (0, 1)
