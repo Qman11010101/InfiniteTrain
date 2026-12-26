@@ -862,7 +862,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -2291,7 +2291,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -23763,7 +23763,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -28756,7 +28756,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -46628,7 +46628,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -47764,7 +47764,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -48674,7 +48674,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -53732,7 +53732,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -57374,7 +57374,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -62259,7 +62259,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -63296,7 +63296,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -65508,7 +65508,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -73187,7 +73187,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -75102,7 +75102,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4864209758717845884, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -81745,7 +81745,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: 7c8db557f6a1c034e9a08f0b6e504180,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.5
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4446313263109734917, guid: 7c8db557f6a1c034e9a08f0b6e504180,
         type: 3}
@@ -85359,7 +85359,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.3
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4446313263109734917, guid: ed9aa317734117642bba51641f2e97b1,
         type: 3}
@@ -93643,7 +93643,7 @@ PrefabInstance:
     - target: {fileID: 4446313263109734917, guid: d846059b449610b418deccdf0a278a91,
         type: 3}
       propertyPath: m_ScaleInLightmap
-      value: 0.5
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4446313263109734917, guid: d846059b449610b418deccdf0a278a91,
         type: 3}
