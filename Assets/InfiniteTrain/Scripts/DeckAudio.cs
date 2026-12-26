@@ -43,9 +43,24 @@ public class DeckAudio : UdonSharpBehaviour
         if (!Utilities.IsValid(player)) return;
         Vector3 head = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
         float distance = Vector3.Distance(head, transform.position);
-        float gain = volume * Mathf.SmoothStep(1f, 0f, (distance - 8f) / 6f);
+        float outdoors = Mathf.SmoothStep(1f, 0f, (distance - 8f) / 6f);
+        // Car 1 (Z 17..47) is in the open too: beside its walls on the catwalks, and above the walkway in its roof.
+        bool car1 = head.z > 16f;
+        if (car1)
+            outdoors = Mathf.SmoothStep(0f, 1f, Mathf.Max(Mathf.Abs(head.x) - 3.1f, head.y - 5.75f) / .4f);
+        // The rolling sounds come from the wheels nearby; nothing is audible while they move between the cars.
+        MoveTo(floor.transform, car1 ? head.z - 4f : transform.position.z);
+        MoveTo(roof.transform, car1 ? head.z - 4f : transform.position.z + 7.5f);
+        float gain = volume * outdoors;
         float travel = -moving.localPosition.z;
         Mix(travel, head.z, gain);
+    }
+
+    private void MoveTo(Transform source, float z)
+    {
+        Vector3 position = source.position;
+        position.z = z;
+        source.position = position;
     }
 
     public void Mix(float travel, float listenerZ, float gain)

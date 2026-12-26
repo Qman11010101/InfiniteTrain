@@ -8,6 +8,8 @@ public class Car1Door : UdonSharpBehaviour
     [Tooltip("Its pivot is the hinge. The side of the car it stands on decides which way it swings.")]
     public Transform leaf;
     public AudioSource openSound, closeSound;
+    [Tooltip("Blocks the doorway until the door is opened. It takes the clicks either way.")]
+    public Collider doorway;
 
     private const float OpenAngle = 90f;
     [UdonSynced] private bool open;
@@ -29,6 +31,7 @@ public class Car1Door : UdonSharpBehaviour
 
     private void StartMoving()
     {
+        doorway.isTrigger = open;
         if (moving) return;
         moving = true;
         _MoveDoor();

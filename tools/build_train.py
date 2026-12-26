@@ -29,6 +29,9 @@ DECK = 15.0  # car 3: the coach ends and the open deck starts
 FLOOR, WALL_TOP, CEILING = 1.5, 4.6, 5.4
 ROOF_AXLE = 7.592  # height of the roof wheels' axis: they stand on the hung rail (Y 7.39), 2 mm clear of it
 MACHINE = 25.0  # car 1: the machine room starts; everything ahead of it is one open space
+W1, IN1 = 3.1, 2.85  # car 1 is narrower: a catwalk runs along each side, inside the 8 m width of the other cars
+TRENCH, ROOF_WALK = 1.1, 5.75  # car 1: half width and floor of the walkway sunk into the roof (hung beams pass at Y 7.8)
+STAIR, LANDING, LAND_Y = 24.65, 28.25, 5.1  # car 1: foot and head of the 45 degree stairs, height of the landing
 
 
 def sub(a, b):
@@ -97,9 +100,9 @@ class Model:
         self.prism(poly, s0, s1, mat, inner, obj)
         self.prism([(-x, y) for x, y in poly], s0, s1, mat, inner, obj)
 
-    def boxes(self, x0, x1, *rest, **kw):
-        self.box(x0, x1, *rest, **kw)
-        self.box(-x1, -x0, *rest, **kw)
+    def boxes(self, x0, x1, *rest, hide=(), **kw):
+        self.box(x0, x1, *rest, hide=hide, **kw)
+        self.box(-x1, -x0, *rest, hide=[(-x, y, s) for x, y, s in hide], **kw)
 
     def beam(self, p, q, size, mat, obj="Body", width=None, shift=0):
         """Rectangular bar between two points: size is its depth in the plane that holds the bar and the
@@ -133,7 +136,7 @@ class Model:
         a, b = [(x0, *p) for p in ring], [(x1, *p) for p in ring]
         self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(sides)], "Body", hide)
 
-    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL, side=None):
+    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL, side=None, outer=W, inner=IN):
         """Cut openings (s0, s1, y0, y1) on one side or both."""
         ss = sorted({s0, s1} | {s for h in holes for s in h[:2]})
         ys = sorted({y0, y1} | {y for h in holes for y in h[2:]} | ({2.6} if nose else set()))
@@ -146,19 +149,19 @@ class Model:
                 following = any(h[0] <= sb < h[1] and h[2] <= ya and yb <= h[3] for h in holes)
                 if start is not None and not cut and (following or sb == s1):
                     front = nose if nose and start == s0 else start
-                    section = [(IN, ya), (W, ya), (W, yb), (IN, yb)]
+                    section = [(inner, ya), (outer, ya), (outer, yb), (inner, yb)]
                     for sign in (side,) if side else (1, -1):
                         self.prism([(sign * x, y) for x, y in section], front, sb, PAINT,
                                    {3: inside if yb > FLOOR else PANEL})
                     start = None
 
-    def lining(self, s0, s1, holes=(), splits=(), left_holes=None):
+    def lining(self, s0, s1, holes=(), splits=(), left_holes=None, inner=IN, corner=3.35):
         """Walls, shoulders and ceiling of cars 1 and 2, as one sheet that shares every edge and shows only what a rider sees.
         Loose or half hidden pieces each get their own lightmap edge, and the tunnel light outside bleeds in along it."""
         all_holes = list(holes) + list(left_holes or ())
         ss = sorted({s1, *splits} | {s for h in all_holes for s in h[:2]})
         ys = sorted({FLOOR, 2.6, WALL_TOP} | {y for h in all_holes for y in h[2:] if y > FLOOR})
-        profile = [(IN, y) for y in ys] + [(3.35, CEILING), (-3.35, CEILING)] + [(-IN, y) for y in ys[::-1]]
+        profile = [(inner, y) for y in ys] + [(corner, CEILING), (-corner, CEILING)] + [(-inner, y) for y in ys[::-1]]
         for (xa, ya), (xb, yb) in zip(profile, profile[1:]):
             openings = left_holes if left_holes is not None and xa < 0 else holes
             low, high = sorted((ya, yb))
@@ -315,7 +318,7 @@ def end_plate(m, s0, s1):
 
 
 def solid_roof(m, s0, s1):
-    """Closed shoulders over a 3.9 m ceiling (cars 1 and 2); lining() draws the inside."""
+    """Closed shoulders over a 3.9 m ceiling (car 2); lining() draws the inside."""
     m.pair([(IN, 4.6), (W, 4.6), (2.9, 6.8), (3.35, 5.4)], s0, s1, PAINT, {3: None})
     m.prism([(-3.35, 5.4), (3.35, 5.4), (2.9, 6.8), (-2.9, 6.8)], s0, s1, PAINT, {0: None})
 
@@ -325,59 +328,135 @@ def side_glass(m, windows, y0, y1):
         m.boxes(3.86, 3.89, y0, y1, a, b, GLASS, obj="Glass")
 
 
+def railing(m, x, points, posts):
+    """Posts at each s in posts, two rails and a kick plate along points [(s, floor height), ...], on both sides of the car."""
+    floor = lambda s: next(y0 + (y1 - y0) * (s - s0) / (s1 - s0) for (s0, y0), (s1, y1) in zip(points, points[1:]) if s <= s1)
+    for side in (-x, x):
+        for (s0, y0), (s1, y1) in zip(points, points[1:]):
+            rails = [(1.1, .025, .025, HAZARD), (.55, .0175, .0175, METAL)] + [(.06, .05, .006, FRAME)] * (y0 == y1)
+            for up, half, thick, mat in rails:  # upright ends, so that level and sloping rails meet in one face
+                a, b = [[(side + i * thick, y + up + j * half, s) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, s in ((y0, s0), (y1, s1))]
+                m.solid([(mat, a), (mat, b)] + [(mat, [a[k - 1], a[k], b[k], b[k - 1]]) for k in range(4)], "Detail")
+        for s in posts:
+            m.box(side - .035, side + .035, floor(s) - (.12 if STAIR < s < LANDING else 0), floor(s) + 1.08, s - .03, s + .03, METAL, obj="Detail")
+
+
+def catwalk(m):
+    """Grating along both sides of car 1, stairs at its rear end and the landing they lead to."""
+    d = dict(obj="Detail")
+    start, end = 1.3, STAIR + .5
+    across, along = ((-1, 0, 0), (1, 0, 0)), ((0, 0, -1), (0, 0, 1))
+    m.boxes(W1, W1 + .05, 1.38, FLOOR, start, end, FRAME, hide=across[:1])
+    m.boxes(3.94, 3.985, 1.34, FLOOR + .01, start, end, FRAME)
+    for i in range(1, 13):  # bearing bars run along the car, on brackets every 2 m
+        x = W1 + .05 + i * .06
+        m.boxes(x - .004, x + .004, 1.468, FLOOR, start, end, METAL, hide=along, **d)
+    for i in range(round((end - start) / .25)):
+        s = start + .12 + i * .25
+        m.boxes(W1 + .05, 3.94, 1.481, 1.491, s - .004, s + .004, METAL, hide=across, **d)
+    for i in range(12):
+        s = start + .4 + i * 2.05
+        m.boxes(W1, 3.94, 1.36, 1.468, s - .04, s + .04, FRAME, hide=across[:1])
+        m.boxes(W1, W1 + .02, .66, 1.36, s - .1, s + .1, FRAME, hide=across[:1])
+        for side in (-1, 1):
+            m.beam((side * (W1 + .02), .8, s), (side * 3.88, 1.34, s), .07, FRAME)
+    # Guard plate at the front end
+    m.boxes(W1, 3.99, 1.34, 2.6, start - .06, start, PAINT, hide=across[:1])
+    m.boxes(W1 + .04, 3.95, 1.5, 1.75, start - .068, start - .06, HAZARD, hide=((0, 0, 1),), **d)
+    railing(m, 3.96, [(start, FLOOR), (STAIR, FLOOR), (LANDING, LAND_Y), (29.885, LAND_Y)],
+            [start + .04 + i * 1.55 for i in range(15)] + [STAIR, 25.85, 27.05, LANDING + .04, 29.05, 29.84])
+    # Stairs: each tread is centred on the 45 degree slope that carries the feet
+    for x in (W1 + .04, 3.935):
+        for side in (-x, x):
+            m.beam((side, FLOOR - .1, STAIR + .02), (side, LAND_Y - .1, LANDING + .02), .2, FRAME, width=.04)
+    for k in range(1, 12):
+        y, s = FLOOR + .3 * k, STAIR + .3 * k
+        m.boxes(W1 + .06, 3.915, y - .035, y, s - .11, s + .14, TREAD, hide=across, **d)
+        m.boxes(W1 + .06, 3.915, y - .035, y, s - .14, s - .11, HAZARD, hide=across, **d)
+    # Landing: over the car and out to the railing, on brackets
+    m.box(-W1, W1, WALL_TOP, LAND_Y, LANDING, 29.75, PAINT, {0: PANEL, 2: TREAD})
+    m.boxes(W1, 3.98, LAND_Y - .1, LAND_Y, LANDING, 29.89, TREAD, hide=across[:1])
+    for s in (LANDING + .2, 29.6):
+        for side in (-1, 1):
+            m.beam((side * W1, 4.2, s), (side * 3.85, LAND_Y - .12, s), .08, FRAME)
+    for side in (-1, 1):
+        for y, size, mat in ((1.1, .05, HAZARD), (.55, .035, METAL)):
+            m.beam((side * W1, LAND_Y + y, 29.84), (side * 3.925, LAND_Y + y, 29.84), size, mat, "Detail")
+    # One step from the landing up to the walkway in the roof
+    m.box(-TRENCH, TRENCH, LAND_Y, (LAND_Y + ROOF_WALK) / 2, LANDING, LANDING + .35, FRAME, {2: TREAD}, hide=((0, -1, 0),))
+    # Foot lights
+    for i in range(7):
+        s = 5.6 + i * 3
+        m.boxes(W1, W1 + .03, 1.6, 1.72, s - .16, s + .16, FRAME, hide=across[:1], **d)
+        m.boxes(W1 + .03, W1 + .042, 1.63, 1.69, s - .13, s + .13, LAMP, obj="Lamps")
+    for i in range(9):
+        s = 2.6 + i * 3
+        m.boxes(TRENCH - .03, TRENCH, 5.87, 5.99, s - .16, s + .16, FRAME, hide=((1, 0, 0),), **d)
+        m.boxes(TRENCH - .042, TRENCH - .03, 5.9, 5.96, s - .13, s + .13, LAMP, obj="Lamps")
+
+
 def car1():
     m = Model()
     nose = lambda y: max(0, .7 * (y - 2.6) / 4.2)
     back = lambda y: nose(y) + .25
-    door, cab = (1.9, 2.9, .6, 3.7), (3.4, 5.0, 2.6, 3.7)
+    door, cab = (1.9, 2.9, 1.38, 3.7), (3.4, 5.0, 2.6, 3.7)
     vents = [(a, a + 3.2, 2.2, 3.7) for a in (9, 13, 17, 21)]
-    m.box(-IN, IN, 1.2, 1.5, .25, 29.75, PANEL)
-    m.side_walls(.6, 4.6, .25, 29.75, [door, cab] + vents, back, None)
-    m.lining(back, 29.75, [door, cab], [MACHINE])
-    solid_roof(m, back, 29.75)
-    end_plate(m, 29.75, 30)
+    m.box(-IN1, IN1, 1.2, 1.5, .25, 29.75, PANEL)
+    m.side_walls(.6, 4.6, .25, 29.75, [door, cab] + vents, back, None, outer=W1, inner=IN1)
+    m.lining(back, MACHINE + .05, [door, cab], inner=IN1, corner=2.5)
+    # Roof with a walkway sunk into it: the hung rail and its beams pass too low to stand on top
+    top = 2.95
+    m.pair([(IN1, 4.6), (W1, 4.6), (top, 6.8), (2.5, 5.4)], back, LANDING, PAINT, {3: None})
+    m.pair([(TRENCH, 5.4), (2.5, 5.4), (top, 6.8), (TRENCH, 6.8)], back, LANDING, PAINT, {0: None, 1: None})
+    m.prism([(-TRENCH, 5.4), (TRENCH, 5.4), (TRENCH, 6.8), (-TRENCH, 6.8)], back, 1.6, PAINT, {0: None, 1: None, 3: None})
+    m.prism([(-TRENCH, 5.4), (TRENCH, 5.4), (TRENCH, ROOF_WALK), (-TRENCH, ROOF_WALK)], 1.6, LANDING, PAINT,
+            {0: None, 1: None, 2: TREAD, 3: None})
+    # Rear end with a 1.6 x 2.4 m passage; its top is the railing of the landing
+    m.pair([(.8, .6), (W1, .6), (W1, 6.2), (.8, 6.2)], 29.75, 30, PAINT)
+    m.box(-.8, .8, 3.9, 6.2, 29.75, 30, PAINT)
+    m.box(-.8, .8, .6, 1.5, 29.75, 30, PAINT)
     # Nose
-    m.box(-W, W, .6, 2.6, 0, .25, PAINT)
-    m.boxes(3.4, W, 2.6, 4.6, nose, back, PAINT)
+    m.box(-W1, W1, .6, 2.6, 0, .25, PAINT)
+    m.boxes(2.6, W1, 2.6, 4.6, nose, back, PAINT)
     m.box(-.15, .15, 2.6, 4.6, nose, back, PAINT)
-    m.prism([(-W, 4.6), (W, 4.6), (2.9, 6.8), (-2.9, 6.8)], nose, back, PAINT)
-    m.boxes(.15, 3.4, 2.6, 4.6, lambda y: nose(y) + .11, lambda y: nose(y) + .14, GLASS, obj="Glass")
-    for x, y in ((-.35, 6.1), (.35, 6.1), (-2.9, 1.95), (2.9, 1.95)):
+    m.prism([(-W1, 4.6), (W1, 4.6), (top, 6.8), (-top, 6.8)], nose, back, PAINT)
+    m.boxes(.15, 2.6, 2.6, 4.6, lambda y: nose(y) + .11, lambda y: nose(y) + .14, GLASS, obj="Glass")
+    for x, y in ((-.35, 6.1), (.35, 6.1), (-2.3, 1.95), (2.3, 1.95)):
         m.disc(x, y, .3, nose(y) - .12, nose(y) + .1, METAL)
         m.disc(x, y, .24, nose(y) - .14, nose(y) - .11, LAMP)
-    m.box(-3.9, 3.9, .7, 1.3, -.04, .05, HAZARD)
+    m.box(-3.0, 3.0, .7, 1.3, -.04, .05, HAZARD)
     m.box(-.35, .35, .75, 1.25, -.3, 0, METAL)
-    # Crew doors, ladder and grab rails, all inside the 8 m body width
-    m.boxes(IN, 3.9, 1.38, 1.5, 1.9, 2.9, METAL)  # sill: carries the floor out under the door
+    # Crew doors: they open onto the catwalk
+    m.boxes(IN1, W1, 1.38, 1.5, 1.9, 2.9, METAL)  # sill: carries the floor out under the door
     # Stops that the closed doors rest against; they cover the gap around the leaf
-    m.boxes(3.902, 3.913, 1.5, 3.7, 1.9, 1.94, METAL)
-    m.boxes(3.902, 3.913, 1.5, 3.7, 2.86, 2.9, METAL)
-    m.boxes(3.902, 3.913, 1.5, 1.54, 1.94, 2.86, METAL)
-    m.boxes(3.902, 3.913, 3.66, 3.7, 1.94, 2.86, METAL)
-    side_glass(m, [cab[:2]], *cab[2:])
-    m.boxes(3.5, 3.55, .6, 1.2, 1.9, 2.9, VOID)
-    for s in (2.0, 2.8):
-        for x in (-3.94, 3.94):
-            m.beam((x, .45, s), (x, 1.5, s), .06, HAZARD)
-            m.beam((x, 1.6, s + (.13 if s > 2.4 else -.13) * .5), (x, 3.1, s + (.13 if s > 2.4 else -.13) * .5), .05, HAZARD)
-    for y in (.5, .8, 1.1, 1.4):
-        m.boxes(3.92, 3.96, y - .02, y + .02, 2.0, 2.8, METAL)
+    m.boxes(3.002, 3.013, 1.5, 3.7, 1.9, 1.94, METAL)
+    m.boxes(3.002, 3.013, 1.5, 3.7, 2.86, 2.9, METAL)
+    m.boxes(3.002, 3.013, 1.5, 1.54, 1.94, 2.86, METAL)
+    m.boxes(3.002, 3.013, 3.66, 3.7, 1.94, 2.86, METAL)
+    m.boxes(2.96, 2.99, *cab[2:], *cab[:2], GLASS, obj="Glass")
+    for s in (1.78, 3.02):
+        for x in (-W1 - .06, W1 + .06):
+            m.beam((x, 1.9, s), (x, 3.1, s), .04, HAZARD)
+            for y in (1.95, 3.05):
+                m.box(*sorted((x, math.copysign(W1, x))), y - .01, y + .01, s - .01, s + .01, METAL)
     for a, b, y0, y1 in vents:
-        m.pair([(3.75, y0), (3.8, y0), (3.8, y1), (3.75, y1)], a, b, VOID, {3: None})
+        m.pair([(IN1, y0), (2.9, y0), (2.9, y1), (IN1, y1)], a, b, VOID, {3: None})
         for i in range(6):
-            m.boxes(3.82, 3.98, y0 + .08 + i * .25, y0 + .16 + i * .25, a, b, METAL)
-    # Driving desk, then a small machine room with a corridor through it
-    m.box(-2.5, 2.5, 1.5, 2.4, 1.2, 2.0, METAL)
-    m.pair([(.8, 1.5), (IN, 1.5), (IN, 4.6), (3.35, 5.4), (.8, 5.4)], MACHINE, MACHINE + .1, PAINT)
+            m.boxes(2.92, 3.08, y0 + .08 + i * .25, y0 + .16 + i * .25, a, b, METAL)
+    # Driving desk, then a small machine room with a corridor through it, under the landing
+    m.box(-1.7, 1.7, 1.5, 2.4, 1.2, 2.0, METAL)
+    m.pair([(.8, 1.5), (IN1, 1.5), (IN1, 4.6), (2.5, 5.4), (.8, 5.4)], MACHINE, MACHINE + .1, PAINT)
     m.box(-.8, .8, 3.9, 5.4, MACHINE, MACHINE + .1, PAINT)
-    m.boxes(.8, .9, 1.5, 5.4, MACHINE + .1, 29.75, PAINT)
+    m.boxes(.8, .9, 1.5, WALL_TOP, MACHINE + .1, 29.75, PAINT)
+    m.box(-.9, .9, WALL_TOP, WALL_TOP + .1, MACHINE + .1, LANDING, PANEL)
+    catwalk(m)
     running_gear(m, [(3.8, 6.2), (13.8, 16.2), (23.8, 26.2)], [(2, 4), (26, 28)])
     pickup_shoe(m, 7)
     m.write("train_car1")
 
 
 def car1_door():
-    """Right crew door; its pivot is the hinge at x = 3.78, s = 1.91 of car 1. The scene mirrors it for the left side."""
+    """Right crew door; its pivot is the hinge at x = 2.88, s = 1.91 of car 1. The scene mirrors it for the left side."""
     m = Model()
     m.box(0, .12, 1.51, 2.6, 15, 15.98, METAL)
     m.box(0, .12, 3.5, 3.69, 15, 15.98, METAL)
