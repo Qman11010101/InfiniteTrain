@@ -12,9 +12,10 @@ PAINT, PANEL, FRAME = "Mat_Train_Body", "Mat_Train_Panel", "Mat_Train_Frame"
 METAL, TREAD, VOID = "Mat_Train_Metal", "Mat_Train_Tread", "Mat_VentVoid_Black"
 HAZARD, LAMP, GLASS = "Mat_Hazard_Stripes", "Mat_Emissive_MainLight", "Mat_Train_Glass"
 TAIL = "Mat_Emissive_Beacon"
-CARPET = "Mat_Car2_Carpet"
+CARPET, WHEEL = "Mat_Car2_Carpet", "Mat_Train_Wheel"
 TEXTURE = {PAINT: "tex_train_paint_albedo", FRAME: "tex_train_paint_albedo", PANEL: "tex_train_panel_albedo",
-           METAL: "tex_train_metal_albedo", TREAD: "tex_train_tread_albedo", HAZARD: "tex_hazard_stripes"}
+           METAL: "tex_train_metal_albedo", TREAD: "tex_train_tread_albedo", HAZARD: "tex_hazard_stripes",
+           WHEEL: "tex_train_wheel_albedo"}
 # Texture repeats per metre.
 UV = {PAINT: .5, PANEL: .5, FRAME: .5, METAL: .5, TREAD: 1.0, HAZARD: .8}
 WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
@@ -177,27 +178,30 @@ class Model:
         for obj, faces in self.objects.items():
             body.append(f"o {obj}")
             last = None
-            for mat, pts, n in sorted(faces, key=lambda f: f[0]):
+            for mat, pts, n, *smooth in sorted(faces, key=lambda f: f[0]):
                 if mat != last:
                     body.append(f"usemtl {mat}")
                     last = mat
                 k = UV.get(mat, .3)
                 axis = max(range(3), key=lambda i: abs(n[i]))
                 corners = []
-                for p in pts:
-                    if mat == HAZARD:  # u - v is x - y + z on every face, so the stripes run on around corners
+                for i, p in enumerate(pts):
+                    if smooth:  # its own (uv, normal) for each corner, already in texture space
+                        uv, normal = smooth[0][i]
+                        uv = (uv[0] / k, uv[1] / k)
+                    elif mat == HAZARD:  # u - v is x - y + z on every face, so the stripes run on around corners
                         uv = [(p[2], p[1] - p[0]), (p[0], p[1] - p[2]), (p[0], p[1] - p[2])][axis]
                     else:
                         uv = [(p[2], p[1]), (p[0], p[2]), (p[0], p[1])][axis]
                     v = vs.setdefault("%.4f %.4f %.4f" % p, len(vs) + 1)
                     t = ts.setdefault("%.4f %.4f" % (uv[0] * k, uv[1] * k), len(ts) + 1)
-                    m = ns.setdefault("%.4f %.4f %.4f" % n, len(ns) + 1)
+                    m = ns.setdefault("%.4f %.4f %.4f" % (normal if smooth else n), len(ns) + 1)
                     corners.append(f"{v}/{t}/{m}")
                 body.append("f " + " ".join(corners))
         lines += [f"v {v}" for v in vs] + [f"vt {t}" for t in ts] + [f"vn {n}" for n in ns] + body
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / f"{name}.obj").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-        tris = sum(len(p) - 2 for f in self.objects.values() for _, p, _ in f)
+        tris = sum(len(p) - 2 for f in self.objects.values() for _, p, *_ in f)
         print(f"{name}: {tris} tris")
 
 
@@ -214,7 +218,7 @@ def running_gear(m, bogies, grips):
 
 
 def roof_grip(m, s0, s1):
-    """Fixed grip, 2 m long, on both sides of the roof: nothing on it moves but the wheels. The lower flange of the hung
+    """Fixed grip, 2 m long, on both sides of the roof. Its wheels are train_roof_axle, so that they can turn. The lower flange of the hung
     rail (0.80 m wide, Y 7.25..7.39) slides in from the front, and three pairs of wheels come to rest on it from above."""
     m.boxes(1.81, 2.97, 6.79, 6.9, s0, s1, FRAME)
     for rail in (-2.35, 2.35):
@@ -225,10 +229,46 @@ def roof_grip(m, s0, s1):
             m.box(*across(.46, .62), 7.05, 7.22, s0, s1, FRAME, hide=[down])
             for i in range(-1, 2):
                 s, y = (s0 + s1) / 2 + .68 * i, 7.63
-                m.box(*across(.46, .62), 7.22, 7.84, s - .17, s + .17, FRAME, hide=[down])
-                m.roller(*across(.17, .37), y, s, .2)
-                m.box(*across(.37, .46), y - .06, y + .06, s - .06, s + .06, METAL, hide=[inward, outward])
+                m.box(*across(.46, .62), 7.22, 7.84, s - .1, s + .1, FRAME, hide=[down])
+                m.roller(*across(.335, .46), y, s, .055, 12, hide=[inward, outward])  # axle, sunk into the dished wheel
                 m.roller(*across(.62, .67), y, s, .11, 6, hide=[inward])
+
+
+def roof_axle():
+    """The four roof wheels that share one axis, two on each hung rail; the pivot is that axis (Y 7.63). Smooth shaded.
+    The texture holds the side of the wheel as a disc above v = .25 and the tread as a strip below it."""
+    m = Model()
+    sides, r = 24, .2
+    faces = m.objects.setdefault("Body", [])
+    rim = [(math.cos(i * 2 * math.pi / sides), math.sin(i * 2 * math.pi / sides)) for i in range(sides + 1)]
+    disc = lambda q, c: (.375 + .375 * q / r * c[0], .625 + .375 * q / r * c[1])
+
+    def ring(a, b, out, uv):
+        """Band between two circles (x, radius); out is the (x, radial) normal at each of them."""
+        for i in range(sides):
+            corners = [(a, out[0], 0, i), (a, out[0], 0, i + 1), (b, out[1], 1, i + 1), (b, out[1], 1, i)]
+            pts = [(x, q * rim[k][0], q * rim[k][1]) for (x, q), _, _, k in corners]
+            data = [(uv(end, k), unit((n[0], n[1] * rim[k][0], n[1] * rim[k][1]))) for _, n, end, k in corners]
+            add(pts, data)
+
+    def add(pts, data):
+        n = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])))
+        if dot(n, data[0][1]) < 0:
+            pts, data, n = pts[::-1], data[::-1], tuple(-c for c in n)
+        faces.append((WHEEL, pts, n, data))
+
+    for rail in (-2.35, 2.35):
+        for side in (-1, 1):
+            at = lambda t: rail + side * (.17 + t)  # t runs from the rail's web to the arm
+            strip = lambda t0, t1: lambda end, k: (k / sides, .01 + .23 * (t1 if end else t0) / .2)
+            ring((at(.012), r), (at(.188), r), ((0, 1), (0, 1)), strip(.012, .188))
+            for t, edge, out in ((0, .012, -side), (.2, .188, side)):
+                ring((at(edge), r), (at(t), .188), ((0, 1), (out, 0)), strip(edge, t))
+            # Dished towards the arm, where riders see it, and flat towards the web
+            ring((at(.2), .188), (at(.172), .14), ((side, 0), (side, 0)), lambda end, k: disc(.14 if end else .188, rim[k]))
+            for t, q, out in ((0, .188, -side), (.172, .14, side)):
+                add([(at(t), q * c[0], q * c[1]) for c in rim[:-1]], [(disc(q, c), (out, 0, 0)) for c in rim[:-1]])
+    m.write("train_roof_axle")
 
 
 def pickup_shoe(m, s):
@@ -676,7 +716,7 @@ def gangway():
 
 def mtl():
     lines = ["# InfiniteTrain train materials"]
-    for name in (PAINT, PANEL, FRAME, METAL, TREAD, VOID, HAZARD, LAMP, TAIL, GLASS):
+    for name in (PAINT, PANEL, FRAME, METAL, TREAD, VOID, HAZARD, LAMP, TAIL, GLASS, WHEEL):
         lines += ["", f"newmtl {name}", "Kd 0.6 0.8 0.9" if name == GLASS else "Kd 0.8 0.8 0.8"]
         if name in TEXTURE:
             lines.append(f"map_Kd {TEXTURE[name]}.png")
@@ -686,5 +726,5 @@ def mtl():
 
 
 if __name__ == "__main__":
-    for build in (car1, car1_door, car2, car3, gangway, mtl):
+    for build in (car1, car1_door, car2, car3, roof_axle, gangway, mtl):
         build()
