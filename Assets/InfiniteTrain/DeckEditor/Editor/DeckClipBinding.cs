@@ -13,14 +13,17 @@ public sealed class DeckClipBinding : IProcessSceneWithReport
         foreach (var root in scene.GetRootGameObjects())
         {
             if (root.name != "Train") continue;
-            var deck = root.transform.Find("Car3/Deck Audio");
-            if (deck) Bind(deck);
+            foreach (string path in new[] {"Car3/Deck Audio", "Car1/Crew Doors"})
+            {
+                var sources = root.transform.Find(path);
+                if (sources) Bind(sources);
+            }
         }
     }
 
-    internal static void Bind(Transform deck)
+    internal static void Bind(Transform parent)
     {
-        foreach (var source in deck.GetComponentsInChildren<AudioSource>(true))
+        foreach (var source in parent.GetComponentsInChildren<AudioSource>(true))
         {
             if (source.clip) continue;
             string path = "Assets/DeckAudioLocal/" + source.name + ".wav";

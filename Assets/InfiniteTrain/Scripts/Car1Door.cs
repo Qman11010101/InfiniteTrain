@@ -7,6 +7,7 @@ public class Car1Door : UdonSharpBehaviour
 {
     [Tooltip("Its pivot is the hinge. The side of the car it stands on decides which way it swings.")]
     public Transform leaf;
+    public AudioSource openSound, closeSound;
 
     private const float OpenAngle = 90f;
     [UdonSynced] private bool open;
@@ -36,8 +37,12 @@ public class Car1Door : UdonSharpBehaviour
     public void _MoveDoor()
     {
         float target = open ? OpenAngle : 0f;
+        float before = angle;
         angle = Mathf.MoveTowards(angle, target, 100f * Time.deltaTime);
         leaf.localRotation = Quaternion.Euler(0f, angle * Mathf.Sign(leaf.localPosition.x), 0f);
+        // The latch lets go only from the frame, and the leaf lands only when it gets back to it.
+        if (before == 0f && angle > 0f) openSound.Play();
+        if (before > 0f && angle == 0f) closeSound.Play();
         moving = angle != target;
         if (moving) SendCustomEventDelayedFrames(nameof(_MoveDoor), 1);
     }

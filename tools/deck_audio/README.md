@@ -19,3 +19,13 @@ Unity の「InfiniteTrain → Build local deck audio scenes」で `Assets/DeckAu
 ClientSim の開始位置は3号車のデッキ中央。音量は Train/Car3/Deck Audio の Volume で調節する。デッキ中央から頭部まで8 m以内は等音量、14 mで消音する。通常速度120 km/hでの試聴用で、停止・変速に合わせた音程制御は含まない。
 
 Unity のバッチ実行で `-executeMethod DeckAudioBuilder.Verify` を指定すると、試聴シーンを再生成し、保存後の参照と各区間の音量を検査する。
+
+## 1号車の乗務員扉の開閉音
+
+`DoorOpen.wav`（レバーとラッチが外れる音）と `DoorClose.wav`（扉が枠に当たり、ラッチが掛かる音）を作る。
+
+```powershell
+python tools/deck_audio/door.py "D:/sound_material/gdc2019-sonniss"
+```
+
+割り当ては上と同じで、`Train/Car1/Crew Doors` 以下の同名の AudioSource に、再生開始時とビルド時に入る。
