@@ -19,8 +19,8 @@ TEXTURE = {PAINT: "tex_train_paint_albedo", FRAME: "tex_train_paint_albedo", PAN
 UV = {PAINT: .5, PANEL: .5, FRAME: .5, METAL: .5, TREAD: 1.0, HAZARD: .8}
 WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
 CAR2_WINDOWS = {
-    1: (10.4, 5.2, 2.6, 0, -4.6, -10.4),
-    -1: (10.4, 5.2, 2.95, -8, -10.4),
+    1: (10.4, 5.2, 0, -5.2, -10.4),
+    -1: (10.4, 5.2, -10.4),
 }
 COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
