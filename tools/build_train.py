@@ -12,11 +12,13 @@ PAINT, PANEL, FRAME = "Mat_Train_Body", "Mat_Train_Panel", "Mat_Train_Frame"
 METAL, TREAD, VOID = "Mat_Train_Metal", "Mat_Train_Tread", "Mat_VentVoid_Black"
 HAZARD, LAMP, GLASS = "Mat_Hazard_Stripes", "Mat_Emissive_MainLight", "Mat_Train_Glass"
 TAIL = "Mat_Emissive_Beacon"
+CARPET = "Mat_Car2_Carpet"
 TEXTURE = {PAINT: "tex_train_paint_albedo", FRAME: "tex_train_paint_albedo", PANEL: "tex_train_panel_albedo",
            METAL: "tex_train_metal_albedo", TREAD: "tex_train_tread_albedo", HAZARD: "tex_hazard_stripes"}
 # Texture repeats per metre.
 UV = {PAINT: .5, PANEL: .5, FRAME: .5, METAL: .5, TREAD: 1.0, HAZARD: .8}
 WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
+LOUNGE_WINDOWS = WINDOWS[1:4]
 COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
 DECK = 15.0  # car 3: the coach ends and the open deck starts
@@ -126,8 +128,11 @@ class Model:
         a, b = [(x0, *p) for p in ring], [(x1, *p) for p in ring]
         self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(sides)], "Body", hide)
 
-    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL):
-        """Both side walls, cut into a grid around the holes (s0, s1, y0, y1)."""
+    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL, right_only=False):
+        """Cut openings (s0, s1, y0, y1) on both sides or only on the right."""
+        if right_only:
+            self.box(-W, -IN, y0, y1, s0, s1, PAINT, {1: inside})
+        extrude = self.prism if right_only else self.pair
         ss = sorted({s0, s1} | {s for h in holes for s in h[:2]})
         ys = sorted({y0, y1} | {y for h in holes for y in h[2:]} | ({2.6} if nose else set()))
         for ya, yb in zip(ys, ys[1:]):
@@ -139,19 +144,20 @@ class Model:
                 following = any(h[0] <= sb < h[1] and h[2] <= ya and yb <= h[3] for h in holes)
                 if start is not None and not cut and (following or sb == s1):
                     front = nose if nose and start == s0 else start
-                    self.pair([(IN, ya), (W, ya), (W, yb), (IN, yb)], front, sb, PAINT, {3: inside if yb > FLOOR else PANEL})
+                    extrude([(IN, ya), (W, ya), (W, yb), (IN, yb)], front, sb, PAINT, {3: inside if yb > FLOOR else PANEL})
                     start = None
 
-    def lining(self, s0, s1, holes=(), splits=()):
+    def lining(self, s0, s1, holes=(), splits=(), right_only=False):
         """Walls, shoulders and ceiling of cars 1 and 2, as one sheet that shares every edge and shows only what a rider sees.
         Loose or half hidden pieces each get their own lightmap edge, and the tunnel light outside bleeds in along it."""
         ss = sorted({s1, *splits} | {s for h in holes for s in h[:2]})
         ys = sorted({FLOOR, 2.6, WALL_TOP} | {y for h in holes for y in h[2:] if y > FLOOR})
         profile = [(IN, y) for y in ys] + [(3.35, CEILING), (-3.35, CEILING)] + [(-IN, y) for y in ys[::-1]]
         for (xa, ya), (xb, yb) in zip(profile, profile[1:]):
+            openings = () if right_only and xa < 0 else holes
             low, high = sorted((ya, yb))
             for a, b in zip([None] + ss, ss):
-                if any(h[0] <= (a or 0) and b <= h[1] and h[2] <= low and high <= h[3] for h in holes):
+                if any(h[0] <= (a or 0) and b <= h[1] and h[2] <= low and high <= h[3] for h in openings):
                     continue
                 at = lambda x, y, s: (-x, y, 15 - (s0(y) if s is None else s))
                 pts = [at(xa, ya, a), at(xb, yb, a), at(xb, yb, b), at(xa, ya, b)]
@@ -300,13 +306,21 @@ def car1():
 
 def car2():
     m = Model()
-    m.box(-IN, IN, 1.2, 1.5, .25, 29.75, PANEL)
-    m.side_walls(.6, 4.6, .25, 29.75, [(a, b, 1.95, 4.5) for a, b in WINDOWS], inside=None)
-    m.lining(lambda y: .25, 29.75, [(a, b, 1.95, 4.5) for a, b in WINDOWS])
+    m.box(-IN, IN, 1.2, 1.5, .25, 29.75, PANEL, {2: CARPET})
+    holes = [(a, b, 1.95, 4.5) for a, b in LOUNGE_WINDOWS]
+    m.side_walls(.6, 4.6, .25, 29.75, holes, inside=None, right_only=True)
+    m.lining(lambda y: .25, 29.75, holes, right_only=True)
     solid_roof(m, .25, 29.75)
-    end_plate(m, 0, .25)
-    end_plate(m, 29.75, 30)
-    side_glass(m, WINDOWS, 1.95, 4.5)
+    for a, b, inward in [(0, .25, -1), (29.75, 30, 1)]:
+        faces = m.objects["Body"]
+        start = len(faces)
+        end_plate(m, a, b)
+        for i in range(start, len(faces)):
+            mat, pts, n = faces[i]
+            if n[2] == inward:
+                faces[i] = (PANEL, pts, n)
+    for a, b, bottom, top in holes:
+        m.box(3.86, 3.89, bottom, top, a, b, GLASS, obj="Glass")
     running_gear(m, [(4, 6.5), (23.5, 26)], [(2, 4), (26, 28)])
     m.write("train_car2")
 
@@ -614,6 +628,7 @@ def mtl():
         if name in TEXTURE:
             lines.append(f"map_Kd {TEXTURE[name]}.png")
         lines.append("d 0.15" if name == GLASS else "d 1.0")
+    lines += ["", f"newmtl {CARPET}", "Kd 0.76 0.66 0.54", "d 1.0"]
     (OUT / "train_shared.mtl").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 

@@ -45,3 +45,7 @@ d 1.0
 newmtl Mat_Train_Glass
 Kd 0.6 0.8 0.9
 d 0.15
+
+newmtl Mat_Car2_Carpet
+Kd 0.76 0.66 0.54
+d 1.0

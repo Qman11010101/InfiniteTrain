@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Car2_Carpet
+    second: {fileID: 2100000, guid: f59dbd50355af6f419722c660979474a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Hazard_Stripes
     second: {fileID: 2100000, guid: ef9580759649b3e48aa902ac5befcbd1, type: 2}
   - first:
@@ -33,7 +38,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Mat_Train_Panel
-    second: {fileID: 2100000, guid: 94f11c1931f2db4429dbd3caa1a0a610, type: 2}
+    second: {fileID: 2100000, guid: 06b41f3f691139e46a293166b1ae6d38, type: 2}
   materials:
     materialImportMode: 2
     materialName: 1
