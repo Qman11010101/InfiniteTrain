@@ -18,7 +18,10 @@ TEXTURE = {PAINT: "tex_train_paint_albedo", FRAME: "tex_train_paint_albedo", PAN
 # Texture repeats per metre.
 UV = {PAINT: .5, PANEL: .5, FRAME: .5, METAL: .5, TREAD: 1.0, HAZARD: .8}
 WINDOWS = [(2.4 + 5.2 * i, 6.8 + 5.2 * i) for i in range(5)]
-LOUNGE_WINDOWS = WINDOWS[1:4]
+CAR2_WINDOWS = {
+    1: (10.4, 5.2, 2.6, 0, -4.6, -10.4),
+    -1: (10.4, 5.2, 2.95, -8, -10.4),
+}
 COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
 DECK = 15.0  # car 3: the coach ends and the open deck starts
@@ -128,11 +131,8 @@ class Model:
         a, b = [(x0, *p) for p in ring], [(x1, *p) for p in ring]
         self.solid([(METAL, a), (METAL, b)] + [(METAL, [a[i], a[i - 1], b[i - 1], b[i]]) for i in range(sides)], "Body", hide)
 
-    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL, right_only=False):
-        """Cut openings (s0, s1, y0, y1) on both sides or only on the right."""
-        if right_only:
-            self.box(-W, -IN, y0, y1, s0, s1, PAINT, {1: inside})
-        extrude = self.prism if right_only else self.pair
+    def side_walls(self, y0, y1, s0, s1, holes=(), nose=None, inside=PANEL, side=None):
+        """Cut openings (s0, s1, y0, y1) on one side or both."""
         ss = sorted({s0, s1} | {s for h in holes for s in h[:2]})
         ys = sorted({y0, y1} | {y for h in holes for y in h[2:]} | ({2.6} if nose else set()))
         for ya, yb in zip(ys, ys[1:]):
@@ -144,17 +144,21 @@ class Model:
                 following = any(h[0] <= sb < h[1] and h[2] <= ya and yb <= h[3] for h in holes)
                 if start is not None and not cut and (following or sb == s1):
                     front = nose if nose and start == s0 else start
-                    extrude([(IN, ya), (W, ya), (W, yb), (IN, yb)], front, sb, PAINT, {3: inside if yb > FLOOR else PANEL})
+                    section = [(IN, ya), (W, ya), (W, yb), (IN, yb)]
+                    for sign in (side,) if side else (1, -1):
+                        self.prism([(sign * x, y) for x, y in section], front, sb, PAINT,
+                                   {3: inside if yb > FLOOR else PANEL})
                     start = None
 
-    def lining(self, s0, s1, holes=(), splits=(), right_only=False):
+    def lining(self, s0, s1, holes=(), splits=(), left_holes=None):
         """Walls, shoulders and ceiling of cars 1 and 2, as one sheet that shares every edge and shows only what a rider sees.
         Loose or half hidden pieces each get their own lightmap edge, and the tunnel light outside bleeds in along it."""
-        ss = sorted({s1, *splits} | {s for h in holes for s in h[:2]})
-        ys = sorted({FLOOR, 2.6, WALL_TOP} | {y for h in holes for y in h[2:] if y > FLOOR})
+        all_holes = list(holes) + list(left_holes or ())
+        ss = sorted({s1, *splits} | {s for h in all_holes for s in h[:2]})
+        ys = sorted({FLOOR, 2.6, WALL_TOP} | {y for h in all_holes for y in h[2:] if y > FLOOR})
         profile = [(IN, y) for y in ys] + [(3.35, CEILING), (-3.35, CEILING)] + [(-IN, y) for y in ys[::-1]]
         for (xa, ya), (xb, yb) in zip(profile, profile[1:]):
-            openings = () if right_only and xa < 0 else holes
+            openings = left_holes if left_holes is not None and xa < 0 else holes
             low, high = sorted((ya, yb))
             for a, b in zip([None] + ss, ss):
                 if any(h[0] <= (a or 0) and b <= h[1] and h[2] <= low and high <= h[3] for h in openings):
@@ -304,12 +308,48 @@ def car1():
     m.write("train_car1")
 
 
+def car2_window(m, side, z):
+    # The square outer edge fits the wall grid. Only the reveal curves inward.
+    def contour(x, radius, square=False):
+        points = []
+        for corner in range(4):
+            for step in range(7):
+                angle = (corner + step / 6) * math.pi / 2
+                u, v = math.cos(angle), math.sin(angle)
+                r = radius / max(abs(u), abs(v)) if square else radius
+                dz = (.72 if corner in (0, 3) else -.72) + r * u
+                dy = (.42 if corner < 2 else -.42) + r * v
+                points.append((-side * x, 2.85 + dy, z + dz))
+        return points
+
+    def strip(a, b, mat):
+        for i in range(len(a)):
+            pts = [a[i - 1], a[i], b[i], b[i - 1]]
+            if side > 0:
+                pts.reverse()
+            n = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])))
+            m.objects["Body"].append((mat, pts, n))
+
+    outer = contour(IN, .26, True)
+    lip = contour(3.70, .22)
+    opening = contour(3.75, .18)
+    seal = contour(3.90, .18)
+    strip(outer, lip, PANEL)
+    strip(lip, opening, PANEL)
+    strip(opening, seal, PANEL)
+    strip(seal, contour(W, .26, True), PAINT)
+    m.box(*sorted((side * 3.90, side * 3.92)), 2.24, 3.46, 14.09 - z, 15.91 - z, GLASS, obj="Glass")
+    m.box(*sorted((side * 3.54, side * IN)), 2.10, 2.17, 13.98 - z, 16.02 - z, PANEL)
+
+
 def car2():
     m = Model()
     m.box(-IN, IN, 1.2, 1.5, .25, 29.75, PANEL, {2: CARPET})
-    holes = [(a, b, 1.95, 4.5) for a, b in LOUNGE_WINDOWS]
-    m.side_walls(.6, 4.6, .25, 29.75, holes, inside=None, right_only=True)
-    m.lining(lambda y: .25, 29.75, holes, right_only=True)
+    holes = {}
+    for side, centres in CAR2_WINDOWS.items():
+        holes[side] = [(round(14.02 - z, 3), round(15.98 - z, 3), 2.17, 3.53) for z in centres]
+        m.side_walls(.6, 4.6, .25, 29.75, holes[side], inside=None, side=side)
+    m.lining(lambda y: .25, 29.75, holes[1], left_holes=holes[-1])
     solid_roof(m, .25, 29.75)
     for a, b, inward in [(0, .25, -1), (29.75, 30, 1)]:
         faces = m.objects["Body"]
@@ -319,8 +359,9 @@ def car2():
             mat, pts, n = faces[i]
             if n[2] == inward:
                 faces[i] = (PANEL, pts, n)
-    for a, b, bottom, top in holes:
-        m.box(3.86, 3.89, bottom, top, a, b, GLASS, obj="Glass")
+    for side, centres in CAR2_WINDOWS.items():
+        for z in centres:
+            car2_window(m, side, z)
     running_gear(m, [(4, 6.5), (23.5, 26)], [(2, 4), (26, 28)])
     m.write("train_car2")
 
