@@ -8,7 +8,7 @@ public class DeckAudio : UdonSharpBehaviour
     public Transform moving;
     public AudioSource body, hum, floor, roof, pressure, walls, distant, open, openHanging, lower, upper;
     public AudioSource[] latches;
-    public float[] gripZ = { 44, 22, 11, -11, -20, -30 };
+    public float[] gripZ = { 44, 20, 12, -12, -20, -30 };
     [Tooltip("Where OA, OAH, MT and MTH begin and end along the route. Leave both at 0 for an area the route does not have.")]
     public float openStart, openEnd, abyssStart, abyssEnd, lowerStart, lowerEnd, upperStart, upperEnd;
     [Range(0f, 1f)] public float volume = .45f;
@@ -77,8 +77,8 @@ public class DeckAudio : UdonSharpBehaviour
             {
                 float contact = travel + gripZ[i];
                 float last = previous + gripZ[i];
-                float attach = start - 175f;
-                float detach = end + 175f;
+                float attach = start - 164f; // where the pointed rail is wide enough to carry the wheels
+                float detach = end + 164f;
                 hanging += Zone(contact, attach, detach - 6f, 6f, 6f);
                 latches[i].volume = gain;
                 if (ready && travel > previous && travel - previous < 20f &&

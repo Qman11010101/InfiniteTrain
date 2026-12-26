@@ -8,8 +8,8 @@ public class RoofWheels : UdonSharpBehaviour
     public Transform moving;
     [Tooltip("train_roof_axle, one for each axis. Each starts to turn when it reaches the rail itself.")]
     public Transform[] axles;
-    [Tooltip("Where the hung rail begins and ends along the route.")]
-    public float railStart = 8075f, railEnd = 14425f;
+    [Tooltip("Where the hung rail begins and stops to be wide enough to carry the wheels, along the route.")]
+    public float railStart = 8086f, railEnd = 14414f;
 
     // The real 286 degrees would be 27 turns a second at 120 km/h, which looks frozen or backwards at headset frame rates.
     private const float DegreesPerMetre = 43f;

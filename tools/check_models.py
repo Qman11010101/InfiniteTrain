@@ -251,7 +251,7 @@ def main():
         problems += found
         for name, m in train.items():
             if name == "train_roof_axle":  # its pivot is the axis of the wheels
-                m["v"] = [(x, y + 7.63, z) for x, y, z in m["v"]]
+                m["v"] = [(x, y + 7.592, z) for x, y, z in m["v"]]
             problems += check_train(name, m, names)
     print("\n".join(problems) or f"OK: {len(models)} modules, {len(train)} train models")
     sys.exit(bool(problems))

@@ -210,7 +210,8 @@ MonoBehaviour:
       Data: 12|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: Where the hung rail begins and ends along the route.
+      Data: Where the hung rail begins and stops to be wide enough to carry the wheels,
+        along the route.
     - Name: 
       Entry: 8
       Data: 
@@ -267,7 +268,8 @@ MonoBehaviour:
       Data: 15|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: Where the hung rail begins and ends along the route.
+      Data: Where the hung rail begins and stops to be wide enough to carry the wheels,
+        along the route.
     - Name: 
       Entry: 8
       Data: 

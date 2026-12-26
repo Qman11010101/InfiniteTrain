@@ -27,6 +27,7 @@ COACH_WINDOWS = WINDOWS[:2] + [(12.8, 14.6)]
 W, IN = 4.0, 3.75  # outer and inner half width
 DECK = 15.0  # car 3: the coach ends and the open deck starts
 FLOOR, WALL_TOP, CEILING = 1.5, 4.6, 5.4
+ROOF_AXLE = 7.592  # height of the roof wheels' axis: they stand on the hung rail (Y 7.39), 2 mm clear of it
 MACHINE = 25.0  # car 1: the machine room starts; everything ahead of it is one open space
 
 
@@ -228,14 +229,14 @@ def roof_grip(m, s0, s1):
             m.box(*across(.2, .62), 6.9, 7.05, s0, s1, HAZARD, hide=[down])
             m.box(*across(.46, .62), 7.05, 7.22, s0, s1, FRAME, hide=[down])
             for i in range(-1, 2):
-                s, y = (s0 + s1) / 2 + .68 * i, 7.63
+                s, y = (s0 + s1) / 2 + .68 * i, ROOF_AXLE
                 m.box(*across(.46, .62), 7.22, 7.84, s - .1, s + .1, FRAME, hide=[down])
                 m.roller(*across(.335, .46), y, s, .055, 12, hide=[inward, outward])  # axle, sunk into the dished wheel
                 m.roller(*across(.62, .67), y, s, .11, 6, hide=[inward])
 
 
 def roof_axle():
-    """The four roof wheels that share one axis, two on each hung rail; the pivot is that axis (Y 7.63). Smooth shaded.
+    """The four roof wheels that share one axis, two on each hung rail; the pivot is that axis (ROOF_AXLE). Smooth shaded.
     The texture holds the side of the wheel as a disc above v = .25 and the tread as a strip below it."""
     m = Model()
     sides, r = 24, .2
