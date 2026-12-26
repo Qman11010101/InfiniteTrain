@@ -348,10 +348,7 @@ def car3():
     m.box(-3.6, 3.6, 1.44, 1.5, DECK, 17, TREAD)
     m.box(-3.6, 3.6, 1.44, 1.5, 22, 29.7, TREAD)
     m.boxes(1.5, 3.6, 1.44, 1.5, 17, 22, TREAD)
-    for i in range(39):
-        m.box(-1.5, 1.5, 1.43, 1.5, 17.1 + i * .125, 17.15 + i * .125, METAL)
-    for x in (-.75, 0, .75):
-        m.box(x - .02, x + .02, 1.38, 1.46, 17, 22, METAL)
+    deck_grating(m)
     # Railings. Posts stop under the top rail and the thinner rails run inside them, so no two faces share a plane.
     m.boxes(3.9, 3.96, 2.57, 2.63, DECK, 29.98, METAL)
     m.box(-3.9, 3.9, 2.57, 2.63, 29.92, 29.98, METAL)
@@ -523,6 +520,31 @@ def deck_steel(m):
         for x in (2.49, 2.93):
             for y in (6.29, 6.51, 6.74):
                 m.tube((sign * x, y, DECK + .03), (sign * x, y, DECK + .055), .022, METAL, sides=6)
+
+
+def deck_grating(m):
+    """Five one-metre bays in the 3 x 5 m floor opening. Keep the view down clear."""
+    # The three stringers carry the bearing bars at 750 mm intervals.
+    for x in (-.75, 0, .75):
+        m.box(x - .02, x + .02, 1.38, 1.468, 17, 22, FRAME)
+    across = ((-1, 0, 0), (1, 0, 0))
+    along = ((0, 0, -1), (0, 0, 1))
+    for start in range(17, 22):
+        # Side bands and paired end bands leave a narrow joint between bays.
+        m.boxes(1.46, 1.5, 1.45, FLOOR, start + .002, start + .998, FRAME)
+        for offset in (.002, .986):
+            m.box(-1.46, 1.46, 1.468, FLOOR, start + offset, start + offset + .012, METAL, hide=across)
+        for x in (-1.48, 1.48):
+            for offset in (.065, .935):
+                s = start + offset
+                m.tube((x, FLOOR, s), (x, FLOOR + .009, s), .012, METAL, sides=6)
+        # 8 x 32 mm flats on 50 mm centres. Recess the ties to avoid coincident tops.
+        for i in range(1, 20):
+            s = start + i * .05
+            m.box(-1.46, 1.46, 1.468, FLOOR, s - .004, s + .004, METAL, hide=across)
+        for i in range(-14, 15):
+            x = i * .1
+            m.box(x - .004, x + .004, 1.481, 1.491, start + .014, start + .986, METAL, hide=along)
 
 
 def deck_fittings(m):
