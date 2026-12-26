@@ -359,6 +359,11 @@ def car3():
         m.boxes(3.9, 3.96, 1.5, 2.57, 14.95 + i * 1.497, 15.01 + i * 1.497, METAL)
     for x in (-2, 0, 2):
         m.box(x - .03, x + .03, 1.5, 2.57, 29.92, 29.98, METAL)
+    m.boxes(3.74, 3.99, 1.68, 2.72, DECK - .001, DECK + .05, FRAME,
+            obj="Detail", hide=[(0, 0, -1)])
+    for x in (-3.80, 3.80):
+        for y in (1.75, 2.65):
+            m.tube((x, y, DECK + .046), (x, y, DECK + .07), .024, METAL, sides=6)
     coach_fittings(m)
     deck_steel(m)
     deck_fittings(m)
