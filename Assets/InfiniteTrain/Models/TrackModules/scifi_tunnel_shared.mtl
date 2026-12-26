@@ -285,3 +285,24 @@ map_Kd tex_signage_gate.png
 map_Ke tex_signage_gate.png
 d 1.0
 illum 1
+
+newmtl Mat_Portal_Lamp
+Kd 1.00 1.00 1.00
+Ke 1.00 1.00 1.00
+map_Kd tex_portal_lamp_emissive.png
+d 1.0
+illum 2
+
+newmtl Mat_Lamp_Lens_Amber
+Kd 1.00 1.00 1.00
+Ke 1.00 1.00 1.00
+map_Kd tex_lamp_lens_amber_emissive.png
+d 1.0
+illum 2
+
+newmtl Mat_Light_Diffuser_Amber
+Kd 1.00 1.00 1.00
+Ke 1.00 0.55 0.08
+map_Kd tex_light_diffuser_emissive.png
+d 1.0
+illum 2

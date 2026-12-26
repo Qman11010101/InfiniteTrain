@@ -47,6 +47,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Lamp_Lens_Amber
+    second: {fileID: 2100000, guid: 92cfe46701e87274593a0aadea7f00c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Light_Diffuser
+    second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_OA_Concrete
     second: {fileID: 2100000, guid: 694291a0658824140b3c5460cf4454de, type: 2}
   - first:

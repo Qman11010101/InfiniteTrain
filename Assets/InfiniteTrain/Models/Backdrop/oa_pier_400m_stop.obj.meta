@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Lamp_Lens_Amber
+    second: {fileID: 2100000, guid: 92cfe46701e87274593a0aadea7f00c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Leak_Decal
     second: {fileID: 2100000, guid: e7d1350b1de44fc48a42ca991216c57b, type: 2}
   - first:
@@ -49,6 +54,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Light_Diffuser
     second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Light_Diffuser_Amber
+    second: {fileID: 2100000, guid: 6dff46381490d954e9ac6382fac0146c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

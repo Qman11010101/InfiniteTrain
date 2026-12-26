@@ -52,6 +52,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Lamp_Lens_Amber
+    second: {fileID: 2100000, guid: 92cfe46701e87274593a0aadea7f00c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Lens_AmberOff
     second: {fileID: 2100000, guid: 209e34eb0125aba498284ab24448030a, type: 2}
   - first:
@@ -59,6 +64,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Lens_RedOff
     second: {fileID: 2100000, guid: ba5cff0b0f468114bab95086ace88cd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Light_Diffuser
+    second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

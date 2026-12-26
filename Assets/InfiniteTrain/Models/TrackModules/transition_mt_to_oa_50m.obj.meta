@@ -47,6 +47,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Lamp_Lens_Amber
+    second: {fileID: 2100000, guid: 92cfe46701e87274593a0aadea7f00c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Light_Diffuser
+    second: {fileID: 2100000, guid: 9a78ef398e94ac640aa52257833c609e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_OA_Concrete
     second: {fileID: 2100000, guid: 694291a0658824140b3c5460cf4454de, type: 2}
   - first:
@@ -69,6 +79,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_OA_TrackBed
     second: {fileID: 2100000, guid: c7d94b3abcd994549bfe1053c5833639, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Portal_Lamp
+    second: {fileID: 2100000, guid: 33f83813ff380324492834a98afdc8fb, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
