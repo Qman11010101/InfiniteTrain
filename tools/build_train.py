@@ -279,13 +279,13 @@ def car1():
         m.disc(x, y, .24, nose(y) - .14, nose(y) - .11, LAMP)
     m.box(-3.9, 3.9, .7, 1.3, -.04, .05, HAZARD)
     m.box(-.35, .35, .75, 1.25, -.3, 0, METAL)
-    # Crew door, ladder and grab rails, all inside the 8 m body width
-    m.boxes(3.78, 3.9, 1.5, 2.6, 1.9, 2.9, METAL)
+    # Crew doors, ladder and grab rails, all inside the 8 m body width
     m.boxes(IN, 3.9, 1.38, 1.5, 1.9, 2.9, METAL)  # sill: carries the floor out under the door
-    m.boxes(3.78, 3.9, 3.5, 3.7, 1.9, 2.9, METAL)
-    m.boxes(3.78, 3.9, 2.6, 3.5, 1.9, 2.1, METAL)
-    m.boxes(3.78, 3.9, 2.6, 3.5, 2.7, 2.9, METAL)
-    side_glass(m, [(2.1, 2.7)], 2.6, 3.5)
+    # Stops that the closed doors rest against; they cover the gap around the leaf
+    m.boxes(3.902, 3.913, 1.5, 3.7, 1.9, 1.94, METAL)
+    m.boxes(3.902, 3.913, 1.5, 3.7, 2.86, 2.9, METAL)
+    m.boxes(3.902, 3.913, 1.5, 1.54, 1.94, 2.86, METAL)
+    m.boxes(3.902, 3.913, 3.66, 3.7, 1.94, 2.86, METAL)
     side_glass(m, [cab[:2]], *cab[2:])
     m.boxes(3.5, 3.55, .6, 1.2, 1.9, 2.9, VOID)
     for s in (2.0, 2.8):
@@ -306,6 +306,18 @@ def car1():
     running_gear(m, [(3.8, 6.2), (13.8, 16.2), (23.8, 26.2)], [(2, 4), (26, 28)])
     pickup_shoe(m, 7)
     m.write("train_car1")
+
+
+def car1_door():
+    """Right crew door; its pivot is the hinge at x = 3.78, s = 1.91 of car 1. The scene mirrors it for the left side."""
+    m = Model()
+    m.box(0, .12, 1.51, 2.6, 15, 15.98, METAL)
+    m.box(0, .12, 3.5, 3.69, 15, 15.98, METAL)
+    m.box(0, .12, 2.6, 3.5, 15, 15.19, METAL)
+    m.box(0, .12, 2.6, 3.5, 15.79, 15.98, METAL)
+    m.box(.08, .11, 2.6, 3.5, 15.19, 15.79, GLASS, obj="Glass")
+    m.box(-.05, 0, 2.44, 2.49, 15.77, 15.92, FRAME)  # handle
+    m.write("train_car1_door")
 
 
 def car2_window(m, side, z):
@@ -674,5 +686,5 @@ def mtl():
 
 
 if __name__ == "__main__":
-    for build in (car1, car2, car3, gangway, mtl):
+    for build in (car1, car1_door, car2, car3, gangway, mtl):
         build()

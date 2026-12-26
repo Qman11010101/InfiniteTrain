@@ -1,0 +1,44 @@
+using UdonSharp;
+using UnityEngine;
+using VRC.SDKBase;
+
+[UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
+public class Car1Door : UdonSharpBehaviour
+{
+    [Tooltip("Its pivot is the hinge. The side of the car it stands on decides which way it swings.")]
+    public Transform leaf;
+
+    private const float OpenAngle = 90f;
+    [UdonSynced] private bool open;
+    private float angle;
+    private bool moving;
+
+    public override void Interact()
+    {
+        Networking.SetOwner(Networking.LocalPlayer, gameObject);
+        open = !open;
+        RequestSerialization();
+        StartMoving();
+    }
+
+    public override void OnDeserialization()
+    {
+        StartMoving();
+    }
+
+    private void StartMoving()
+    {
+        if (moving) return;
+        moving = true;
+        _MoveDoor();
+    }
+
+    public void _MoveDoor()
+    {
+        float target = open ? OpenAngle : 0f;
+        angle = Mathf.MoveTowards(angle, target, 100f * Time.deltaTime);
+        leaf.localRotation = Quaternion.Euler(0f, angle * Mathf.Sign(leaf.localPosition.x), 0f);
+        moving = angle != target;
+        if (moving) SendCustomEventDelayedFrames(nameof(_MoveDoor), 1);
+    }
+}
