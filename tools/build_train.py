@@ -220,26 +220,50 @@ def running_gear(m, bogies, grips):
 
 def roof_grip(m, s0, s1):
     """Fixed grip, 2 m long, on both sides of the roof. Its wheels are train_roof_axle, so that they can turn. The lower flange of the hung
-    rail (0.80 m wide, Y 7.25..7.39) slides in from the front, and three pairs of wheels come to rest on it from above."""
-    m.boxes(1.81, 2.97, 6.79, 6.9, s0, s1, FRAME)
+    rail (0.80 m wide, Y 7.25..7.39) slides in from the front. Three pairs of wheels come to rest on it from above, and small rollers
+    keep it centred from the sides. The frame stands on rubber blocks."""
+    mid = (s0 + s1) / 2
+    down, up = (0, -1, 0), (0, 1, 0)
+    m.boxes(1.81, 2.94, 6.79, 6.84, s0, s1, METAL)
     for rail in (-2.35, 2.35):
+        for s in (mid - .34, mid + .34):  # cross members, between the wheels
+            m.box(rail - .46, rail + .46, 6.92, 7.09, s - .1, s + .1, FRAME, hide=[(1, 0, 0), (-1, 0, 0)])
         for side in (-1, 1):
             across = lambda a, b: sorted((rail + side * a, rail + side * b))
-            down, inward, outward = (0, -1, 0), (-side, 0, 0), (side, 0, 0)
-            m.box(*across(.2, .62), 6.9, 7.05, s0, s1, HAZARD, hide=[down])
-            m.box(*across(.46, .62), 7.05, 7.22, s0, s1, FRAME, hide=[down])
+            inward, outward = (-side, 0, 0), (side, 0, 0)
+            m.box(*across(.46, .6), 6.92, 7.14, s0, s1, FRAME)
+            m.box(*across(.6, .615), 6.96, 7.1, s0 + .04, s1 - .04, HAZARD, hide=[inward])
+            for s in (s0 + .2, mid, s1 - .2):
+                m.box(*across(.40, .59), 6.84, 6.92, s - .13, s + .13, VOID, hide=[down, up])
+                m.box(*across(.39, .605), 6.87, 6.89, s - .14, s + .14, METAL)
             for i in range(-1, 2):
-                s, y = (s0 + s1) / 2 + .68 * i, ROOF_AXLE
-                m.box(*across(.46, .62), 7.22, 7.84, s - .1, s + .1, FRAME, hide=[down])
-                m.roller(*across(.335, .46), y, s, .055, 12, hide=[inward, outward])  # axle, sunk into the dished wheel
-                m.roller(*across(.62, .67), y, s, .11, 6, hide=[inward])
+                s, y = mid + .68 * i, ROOF_AXLE
+                # Pedestal: wide at the frame, narrow at the axle so that the wheel shows on both sides of it
+                outline = [(-.24, 7.14), (.24, 7.14), (.115, 7.5), (.115, 7.65), (.06, 7.72), (-.06, 7.72), (-.115, 7.65), (-.115, 7.5)]
+                x0, x1 = rail + side * .47, rail + side * .59
+                front, back = [(x0, q, s + d) for d, q in outline], [(x1, q, s + d) for d, q in outline]
+                m.solid([(FRAME, front), (FRAME, back)]
+                        + [(FRAME, [front[k - 1], front[k], back[k], back[k - 1]]) for k in range(8)], "Body", hide=[down])
+                m.roller(*across(.36, .455), y, s, .045, 12, hide=[inward, outward])  # axle, from the hub of the wheel
+                m.roller(*across(.445, .47), y, s, .08, 16, hide=[outward])
+                m.roller(*across(.59, .625), y, s, .1, 16, hide=[inward])  # bearing housing and its bolted cap
+                m.roller(*across(.625, .645), y, s, .06, 16, hide=[inward])
+                for k in range(4):
+                    turn = (k + .5) * math.pi / 2
+                    m.roller(*across(.625, .637), y + .08 * math.cos(turn), s + .08 * math.sin(turn), .012, 6, hide=[inward])
+            for s in (mid - .34, mid + .34):  # guide roller against the edge of the flange, 2 mm clear of it
+                x = rail + side * .452
+                m.box(*across(.42, .59), 7.14, 7.23, s - .06, s + .06, FRAME, hide=[down])
+                m.tube((x, 7.23, s), (x, 7.25, s), .025, METAL, "Body", 8)
+                m.tube((x, 7.25, s), (x, 7.38, s), .05, METAL, "Body", 16)
+                m.tube((x, 7.38, s), (x, 7.4, s), .022, METAL, "Body", 6)
 
 
 def roof_axle():
     """The four roof wheels that share one axis, two on each hung rail; the pivot is that axis (ROOF_AXLE). Smooth shaded.
     The texture holds the side of the wheel as a disc above v = .25 and the tread as a strip below it."""
     m = Model()
-    sides, r = 24, .2
+    sides, r = 32, .2
     faces = m.objects.setdefault("Body", [])
     rim = [(math.cos(i * 2 * math.pi / sides), math.sin(i * 2 * math.pi / sides)) for i in range(sides + 1)]
     disc = lambda q, c: (.375 + .375 * q / r * c[0], .625 + .375 * q / r * c[1])
@@ -265,9 +289,12 @@ def roof_axle():
             ring((at(.012), r), (at(.188), r), ((0, 1), (0, 1)), strip(.012, .188))
             for t, edge, out in ((0, .012, -side), (.2, .188, side)):
                 ring((at(edge), r), (at(t), .188), ((0, 1), (out, 0)), strip(edge, t))
-            # Dished towards the arm, where riders see it, and flat towards the web
-            ring((at(.2), .188), (at(.172), .14), ((side, 0), (side, 0)), lambda end, k: disc(.14 if end else .188, rim[k]))
-            for t, q, out in ((0, .188, -side), (.172, .14, side)):
+            # Towards the arm, where riders see it: rim, sloping web and raised hub, at the radii the texture draws them. Flat towards the web
+            profile = [(.2, .188), (.2, .155), (.165, .146), (.145, .07), (.19, .062), (.19, 0)]
+            for (t0, q0), (t1, q1) in zip(profile, profile[1:-1]):
+                slope = unit((side * (q0 - q1), t1 - t0))
+                ring((at(t0), q0), (at(t1), q1), (slope, slope), lambda end, k, q=(q0, q1): disc(q[end], rim[k]))
+            for t, q, out in ((0, .188, -side), (.19, .062, side)):
                 add([(at(t), q * c[0], q * c[1]) for c in rim[:-1]], [(disc(q, c), (out, 0, 0)) for c in rim[:-1]])
     m.write("train_roof_axle")
 

@@ -39,6 +39,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Mat_Train_Panel
     second: {fileID: 2100000, guid: 06b41f3f691139e46a293166b1ae6d38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_VentVoid_Black
+    second: {fileID: 2100000, guid: 29cce93f31442cd498d3b338c9e48667, type: 2}
   materials:
     materialImportMode: 2
     materialName: 1
